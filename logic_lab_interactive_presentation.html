@@ -1,0 +1,2189 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LOGIC LAB – Calibo CodeLab Interactive Presentation</title>
+
+  <!-- Google Fonts: Poppins (headings), Inter (body), JetBrains Mono (code/metrics) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Poppins', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: '#0F172A',
+            indigoBrand: '#4F46E5',
+            cyanBrand: '#22D3EE',
+            lavenderSoft: '#EEF2FF',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & THEME VARIABLES (DARK NAVY DEFAULT + LIGHT MODE SUPPORT)
+       ========================================================================== */
+    :root {
+      --bg-canvas: #F4F6FF;
+      --bg-surface: #FFFFFF;
+      --bg-card: #EEF2FF;
+      --bg-card-alt: #FFFFFF;
+      --border-subtle: rgba(79, 70, 229, 0.18);
+      --text-primary: #0F172A;
+      --text-secondary: #334155;
+      --text-muted: #64748B;
+      --accent-indigo: #4F46E5;
+      --accent-cyan: #0891B2;
+      --accent-cyan-bright: #22D3EE;
+      --shadow-card: 0 10px 28px -6px rgba(15, 23, 42, 0.08), 0 4px 10px -4px rgba(79, 70, 229, 0.08);
+      --grid-line: rgba(79, 70, 229, 0.06);
+    }
+
+    html.dark {
+      --bg-canvas: #0F172A;
+      --bg-surface: #162038;
+      --bg-card: rgba(238, 242, 255, 0.06);
+      --bg-card-alt: rgba(30, 41, 59, 0.78);
+      --border-subtle: rgba(238, 242, 255, 0.14);
+      --text-primary: #FFFFFF;
+      --text-secondary: #E2E8F0;
+      --text-muted: #94A3B8;
+      --accent-indigo: #4F46E5;
+      --accent-cyan: #22D3EE;
+      --accent-cyan-bright: #22D3EE;
+      --shadow-card: 0 14px 34px -8px rgba(2, 6, 23, 0.55), 0 0 0 1px rgba(238, 242, 255, 0.08);
+      --grid-line: rgba(34, 211, 238, 0.045);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.35s ease, color 0.35s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Subtle architectural background grid + ambient glow */
+    .deck-backdrop {
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(circle at 12% 15%, rgba(79, 70, 229, 0.18), transparent 38%),
+        radial-gradient(circle at 88% 82%, rgba(34, 211, 238, 0.14), transparent 40%),
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+    }
+
+    /* Card Styling (Soft Lavender tint in Light Mode, Glass Lavender-Slate in Dark Mode) */
+    .ll-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+      border-radius: 1rem;
+      backdrop-filter: blur(12px);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.28s ease,
+                  border-color 0.28s ease,
+                  background-color 0.35s ease;
+    }
+
+    .ll-card-solid {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+      border-radius: 1rem;
+      backdrop-filter: blur(12px);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.28s ease,
+                  border-color 0.28s ease;
+    }
+
+    .hover-lift:hover {
+      transform: translateY(-4px);
+      border-color: rgba(34, 211, 238, 0.5);
+      box-shadow: 0 18px 36px -10px rgba(79, 70, 229, 0.28);
+    }
+
+    /* Gradient Text & Headers */
+    .gradient-title {
+      background: linear-gradient(135deg, #4F46E5 0%, #22D3EE 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    html.dark .gradient-title {
+      background: linear-gradient(135deg, #FFFFFF 15%, #A5B4FC 55%, #22D3EE 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .gradient-banner {
+      background: linear-gradient(135deg, #4F46E5 0%, #3730A3 55%, #0E7490 100%);
+    }
+
+    /* Slide Viewport & Transitions */
+    .slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateX(28px) scale(0.99);
+      transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0.42s;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(79, 70, 229, 0.45) transparent;
+    }
+
+    .slide.prev-exit {
+      transform: translateX(-28px) scale(0.99);
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(0) scale(1);
+      z-index: 10;
+    }
+
+    /* Custom Scrollbar for Slide & Tables */
+    .slide::-webkit-scrollbar,
+    .table-scroll-box::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .slide::-webkit-scrollbar-thumb,
+    .table-scroll-box::-webkit-scrollbar-thumb {
+      background: rgba(79, 70, 229, 0.45);
+      border-radius: 9999px;
+    }
+
+    /* Staggered Entrance Animations when slide becomes .active */
+    .slide.active .anim-title {
+      animation: fadeSlideDown 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .slide.active .anim-stagger {
+      opacity: 0;
+      animation: fadeSlideUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation-delay: calc(var(--i, 0) * 65ms + 90ms);
+    }
+
+    @keyframes fadeSlideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Animated Flow Arrows */
+    .flow-arrow-line {
+      stroke-dasharray: 6 6;
+      animation: dashFlow 1.2s linear infinite;
+    }
+
+    @keyframes dashFlow {
+      to {
+        stroke-dashoffset: -24;
+      }
+    }
+
+    .pulse-arrow {
+      animation: pulseSlide 1.6s ease-in-out infinite;
+    }
+
+    @keyframes pulseSlide {
+      0%, 100% {
+        transform: translateX(0);
+        opacity: 0.65;
+      }
+      50% {
+        transform: translateX(4px);
+        opacity: 1;
+      }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .float-slow {
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+
+    /* Responsive Table Wrapper */
+    .table-scroll-box {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 0.875rem;
+    }
+
+    /* Reduced Motion Accessibility */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .slide {
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="deck-backdrop select-none sm:select-auto">
+  <div id="app" class="relative w-full h-dvh flex flex-col overflow-hidden">
+
+    <!-- ========================================================================
+         PERSISTENT TOP HEADER BAR (LOGIC LAB LOGO + SLIDE TOPIC + THEME & INDEX)
+         ======================================================================== -->
+    <header class="relative z-30 flex items-center justify-between px-4 sm:px-8 py-2.5 border-b border-indigo-500/15 backdrop-blur-md bg-white/70 dark:bg-slate-900/75">
+      <!-- LOGIC LAB Brand Mark (Visible on every slide) -->
+      <button onclick="goToSlide(0)" class="flex items-center gap-2.5 group focus:outline-none" title="Return to Title Slide">
+        <div class="w-8 h-8 rounded-lg gradient-banner flex items-center justify-center shadow-md shadow-indigo-500/30 group-hover:scale-105 transition-transform">
+          <svg class="w-4 h-4 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
+            <line x1="14" y1="4" x2="10" y2="20"></line>
+          </svg>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="font-display font-extrabold tracking-wider text-sm sm:text-base text-slate-900 dark:text-white">
+            LOGIC <span class="text-indigo-600 dark:text-cyan-400">LAB</span>
+          </span>
+          <span class="hidden md:inline-block text-[11px] font-medium px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-700 dark:text-cyan-300 border border-indigo-500/20">
+            Calibo CodeLab
+          </span>
+        </div>
+      </button>
+
+      <!-- Current Section Pill -->
+      <div id="headerSectionBadge" class="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-200 border border-indigo-500/20">
+        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+        <span id="headerSectionText">Overview</span>
+      </div>
+
+      <!-- Right Controls: Slide Index Drawer + Dark/Light Mode Toggle -->
+      <div class="flex items-center gap-2">
+        <button id="overviewBtn" onclick="toggleOverview()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-indigo-500/20 transition" title="All Slides Grid (G)">
+          <svg class="w-3.5 h-3.5 text-indigo-600 dark:text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+          <span class="hidden sm:inline">Slides</span>
+          <span id="slideCounterTop" class="font-mono text-indigo-600 dark:text-cyan-400">1/15</span>
+        </button>
+
+        <button id="themeToggleBtn" onclick="toggleTheme()" class="p-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-cyan-300 border border-indigo-500/20 transition" title="Toggle Light / Dark Theme" aria-label="Toggle Theme">
+          <!-- Sun Icon (shown in dark mode) -->
+          <svg id="sunIcon" class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <!-- Moon Icon (shown in light mode) -->
+          <svg id="moonIcon" class="w-4 h-4 block dark:hidden text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ========================================================================
+         MAIN SLIDE STAGE (15 FULL-VIEWPORT RESPONSIVE SLIDES)
+         ======================================================================== -->
+    <main id="slidesContainer" class="relative flex-1 w-full overflow-hidden">
+
+      <!-- ======================================================================
+           SLIDE 1: TITLE SLIDE – PROJECT OVERVIEW & TEAM MEMBERS
+           ====================================================================== -->
+      <section class="slide active" data-section="Welcome & Overview" data-title="LOGIC LAB – Project Title & Team">
+        <div class="min-h-full max-w-7xl mx-auto px-4 sm:px-8 py-4 sm:py-6 flex flex-col justify-center">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-center">
+            <!-- Left 7 Cols: Project Title, Summary & Team Members -->
+            <div class="lg:col-span-7 space-y-4">
+              <div class="anim-title inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full ll-card text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-cyan-300">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                Calibo (Edmingle) LTI 1.3 Integrated Coding Platform
+              </div>
+
+              <div class="anim-title">
+                <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight gradient-title leading-tight">
+                  LOGIC LAB
+                </h1>
+                <p class="font-display text-lg sm:text-xl lg:text-2xl font-semibold text-slate-800 dark:text-slate-100 mt-2">
+                  Practice &amp; AI-Proctored Assessment Platform for <span class="text-indigo-600 dark:text-cyan-400">Python</span>, <span class="text-indigo-600 dark:text-cyan-400">JavaScript</span> &amp; <span class="text-indigo-600 dark:text-cyan-400">SQL</span>
+                </p>
+              </div>
+
+              <!-- Key Pillars Strip -->
+              <div class="anim-stagger grid grid-cols-3 gap-2.5 sm:gap-3" style="--i:0">
+                <div class="ll-card p-3 border-l-4 border-l-cyan-400">
+                  <div class="text-xs font-bold text-indigo-600 dark:text-cyan-400">PRACTICE LAB</div>
+                  <div class="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 mt-0.5">Monaco IDE, SQLite &amp; AI Quality Hints</div>
+                </div>
+                <div class="ll-card p-3 border-l-4 border-l-indigo-500">
+                  <div class="text-xs font-bold text-indigo-600 dark:text-cyan-400">ASSESSMENT LAB</div>
+                  <div class="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 mt-0.5">Hidden Test Cases &amp; Auto-Grading</div>
+                </div>
+                <div class="ll-card p-3 border-l-4 border-l-emerald-400">
+                  <div class="text-xs font-bold text-emerald-600 dark:text-emerald-400">AI PROCTORING</div>
+                  <div class="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 mt-0.5">Face/Iris Gaze &amp; LTI 1.3 Grade Sync</div>
+                </div>
+              </div>
+
+              <!-- Presented By Team Card -->
+              <div class="anim-stagger ll-card p-4 border-t-4 border-t-indigo-600" style="--i:1">
+                <div class="flex items-center justify-between mb-2.5">
+                  <span class="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">
+                    Presented By • Project Team
+                  </span>
+                  <span class="text-[11px] font-mono text-slate-500 dark:text-slate-400">CBIM &amp; System Architecture</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white/75 dark:bg-slate-900/75 border border-indigo-500/15">
+                    <span class="w-8 h-8 rounded-lg gradient-banner text-white font-display font-bold text-xs flex items-center justify-center shrink-0">GV</span>
+                    <div>
+                      <div class="font-display font-bold text-sm text-slate-900 dark:text-white">G. Vignesh</div>
+                      <div class="text-[11px] text-slate-500 dark:text-slate-400">Team Member</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white/75 dark:bg-slate-900/75 border border-indigo-500/15">
+                    <span class="w-8 h-8 rounded-lg gradient-banner text-white font-display font-bold text-xs flex items-center justify-center shrink-0">IV</span>
+                    <div>
+                      <div class="font-display font-bold text-sm text-slate-900 dark:text-white">I. Vandhana</div>
+                      <div class="text-[11px] text-slate-500 dark:text-slate-400">Team Member</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white/75 dark:bg-slate-900/75 border border-indigo-500/15">
+                    <span class="w-8 h-8 rounded-lg gradient-banner text-white font-display font-bold text-xs flex items-center justify-center shrink-0">DK</span>
+                    <div>
+                      <div class="font-display font-bold text-sm text-slate-900 dark:text-white">D. Koteswara Rao</div>
+                      <div class="text-[11px] text-slate-500 dark:text-slate-400">Team Member</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white/75 dark:bg-slate-900/75 border border-indigo-500/15">
+                    <span class="w-8 h-8 rounded-lg gradient-banner text-white font-display font-bold text-xs flex items-center justify-center shrink-0">KT</span>
+                    <div>
+                      <div class="font-display font-bold text-sm text-slate-900 dark:text-white">K. Trivikram</div>
+                      <div class="text-[11px] text-slate-500 dark:text-slate-400">Team Member</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right 5 Cols: Interactive Live Platform Preview Card -->
+            <div class="lg:col-span-5 anim-stagger ll-card p-4 sm:p-5 float-slow border border-cyan-400/35" style="--i:2">
+              <div class="flex items-center justify-between pb-3 mb-3 border-b border-indigo-500/15">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                  <span class="ml-2 font-mono text-xs font-bold text-slate-600 dark:text-slate-300">logic_lab_runner.py</span>
+                </div>
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                  Judge0 CE Ready
+                </span>
+              </div>
+
+              <pre class="text-xs font-mono bg-slate-950 text-cyan-200 p-3.5 rounded-xl border border-indigo-500/25 overflow-x-auto leading-relaxed"><code><span class="text-indigo-400">def</span> <span class="text-cyan-300">evaluate_submission</span>(code, tests):
+    sandbox = Judge0Worker(net=<span class="text-amber-300">False</span>, cpu=<span class="text-emerald-300">"5s"</span>)
+    passed = sandbox.run_suite(code, tests)
+    quality = analyze_lint_and_complexity(code)
+    <span class="text-indigo-400">return</span> {<span class="text-emerald-300">"passed"</span>: passed, <span class="text-emerald-300">"quality"</span>: <span class="text-cyan-300">82</span>}</code></pre>
+
+              <div class="mt-3 grid grid-cols-3 gap-2 text-center">
+                <div class="p-2 rounded-xl bg-white/75 dark:bg-slate-900/75 border border-indigo-500/15">
+                  <div class="font-display font-extrabold text-sm text-indigo-600 dark:text-cyan-400">3 Langs</div>
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400">Py • JS • SQL</div>
+                </div>
+                <div class="p-2 rounded-xl bg-white/75 dark:bg-slate-900/75 border border-indigo-500/15">
+                  <div class="font-display font-extrabold text-sm text-emerald-600 dark:text-emerald-400">Isolated</div>
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400">Docker + Seccomp</div>
+                </div>
+                <div class="p-2 rounded-xl bg-white/75 dark:bg-slate-900/75 border border-indigo-500/15">
+                  <div class="font-display font-extrabold text-sm text-amber-600 dark:text-amber-300">LTI 1.3</div>
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400">Edmingle Sync</div>
+                </div>
+              </div>
+
+              <div class="mt-3 pt-2.5 border-t border-indigo-500/15 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                <span>Use <kbd class="px-1.5 py-0.5 rounded bg-indigo-500/15 font-mono text-indigo-600 dark:text-cyan-300">←</kbd> <kbd class="px-1.5 py-0.5 rounded bg-indigo-500/15 font-mono text-indigo-600 dark:text-cyan-300">→</kbd> or Swipe to navigate</span>
+                <span class="font-semibold text-indigo-600 dark:text-cyan-400">15 Slides</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           SLIDE 2: CBIM FRAMEWORK (PART 1) – SITUATION, COMPLICATION & QUESTION
+           ====================================================================== -->
+      <section class="slide" data-section="CBIM Framework (1/3)" data-title="CBIM: Situation, Complication & Question">
+        <div class="min-h-full max-w-7xl mx-auto px-4 sm:px-8 py-4 sm:py-6 flex flex-col justify-center">
+          <!-- Slide Header -->
+          <div class="anim-title mb-4 sm:mb-6">
+            <span class="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">CBIM Problem Definition • Calibo (Edmingle)</span>
+            <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold mt-0.5">Situation, Complication &amp; Core Question</h2>
+          </div>
+
+          <!-- 3-Column S-C-Q Flow -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5 items-stretch">
+
+            <!-- S: SITUATION -->
+            <div class="anim-stagger ll-card hover-lift p-5 flex flex-col justify-between border-t-4 border-t-cyan-400" style="--i:0">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="px-3 py-1 rounded-lg text-xs font-extrabold bg-cyan-500/15 text-cyan-700 dark:text-cyan-300">S — SITUATION</span>
+                  <svg class="w-6 h-6 text-cyan-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                    <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                  </svg>
+                </div>
+                <h3 class="font-display text-lg font-bold mb-3">Calibo &amp; Edmingle LMS</h3>
+                <ul class="space-y-2.5 text-sm text-slate-700 dark:text-slate-200">
+                  <li class="flex items-start gap-2">
+                    <span class="text-cyan-500 font-bold">▸</span>
+                    <span><strong>Edmingle LMS</strong> delivers Calibo's online courses, materials, and exams.</span>
+                  </li>
+                  <li class="flex items-start gap-2">
+                    <span class="text-cyan-500 font-bold">▸</span>
+                    <span>Learners must write, run, debug, and submit <strong>Python, JS &amp; SQL</strong> code.</span>
+                  </li>
+                  <li class="flex items-start gap-2">
+                    <span class="text-cyan-500 font-bold">▸</span>
+                    <span>Instructors need reliable automated grading and integrity monitoring.</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="mt-4 pt-3 border-t border-indigo-500/15 text-xs font-semibold text-indigo-600 dark:text-cyan-300">
+                Solution: Browser-based CodeLab integrated via LTI 1.3
+              </div>
+            </div>
+
+            <!-- C: COMPLICATION -->
+            <div class="anim-stagger ll-card hover-lift p-5 flex flex-col justify-between border-t-4 border-t-indigo-600" style="--i:1">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="px-3 py-1 rounded-lg text-xs font-extrabold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">C — COMPLICATION</span>
+                  <svg class="w-6 h-6 text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="12 2 2 22 22 22"></polygon>
+                    <line x1="12" y1="9" x2="12" y2="15"></line>
+                    <line x1="12" y1="19" x2="12.01" y2="19"></line>
+                  </svg>
+                </div>
+                <h3 class="font-display text-lg font-bold mb-3">7 Core LMS Assessment Gaps</h3>
+                <ul class="space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-200">
+                  <li class="flex items-start gap-2"><span class="font-mono font-bold text-indigo-500">01</span><span>No dedicated IDE for Python, JavaScript &amp; SQL.</span></li>
+                  <li class="flex items-start gap-2"><span class="font-mono font-bold text-indigo-500">02</span><span>Lacks automated visible + hidden test-case grading.</span></li>
+                  <li class="flex items-start gap-2"><span class="font-mono font-bold text-indigo-500">03</span><span>Manual evaluation consumes heavy instructor hours.</span></li>
+                  <li class="flex items-start gap-2"><span class="font-mono font-bold text-indigo-500">04</span><span>Weak online exam integrity &amp; proctoring controls.</span></li>
+                  <li class="flex items-start gap-2"><span class="font-mono font-bold text-indigo-500">05</span><span>Tab switching &amp; unauthorized collaboration risks.</span></li>
+                  <li class="flex items-start gap-2"><span class="font-mono font-bold text-indigo-500">06</span><span>Identities, attempts &amp; grades must sync with Calibo.</span></li>
+                  <li class="flex items-start gap-2"><span class="font-mono font-bold text-indigo-500">07</span><span>Untrusted code needs strict sandbox isolation.</span></li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Q: QUESTION -->
+            <div class="anim-stagger ll-card hover-lift p-5 flex flex-col justify-between gradient-banner text-white" style="--i:2">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="px-3 py-1 rounded-lg text-xs font-extrabold bg-white/15 text-cyan-200">Q — CORE QUESTION</span>
+                  <svg class="w-6 h-6 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                  </svg>
+                </div>
+                <h3 class="font-display text-lg font-bold mb-3 text-white">Engineering &amp; Product Goal</h3>
+                <p class="text-sm sm:text-base leading-relaxed text-indigo-50 font-medium">
+                  "How can we build a <strong>secure, scalable, and intelligent</strong> online coding platform integrated with <strong>Calibo (Edmingle)</strong> that executes Python, JavaScript &amp; SQL, automates test-case grading, provides <strong>AI-assisted proctoring</strong>, and syncs marks back to the LMS?"
+                </p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-white/20 grid grid-cols-3 gap-2 text-center text-[11px] font-semibold">
+                <div class="p-1.5 rounded-lg bg-white/10">Sandboxed</div>
+                <div class="p-1.5 rounded-lg bg-white/10">AI-Proctored</div>
+                <div class="p-1.5 rounded-lg bg-white/10">LTI 1.3 Sync</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           SLIDE 3: CBIM FRAMEWORK (PART 2) – SSOT (SINGLE SOURCE OF TRUTH)
+           ====================================================================== -->
+      <section class="slide" data-section="CBIM Framework (2/3)" data-title="CBIM: Single Source of Truth (SSOT)">
+        <div class="min-h-full max-w-7xl mx-auto px-4 sm:px-8 py-4 sm:py-6 flex flex-col justify-center">
+          <div class="anim-title mb-3 sm:mb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">CBIM Data Governance</span>
+              <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold mt-0.5">Single Source of Truth (SSOT)</h2>
+            </div>
+            <div class="text-xs font-semibold px-3 py-1.5 rounded-xl ll-card text-indigo-700 dark:text-cyan-300">
+              Edmingle owns LMS Enrollment • Logic Lab owns Execution &amp; Proctoring
+            </div>
+          </div>
+
+          <!-- SSOT Table -->
+          <div class="anim-stagger ll-card p-3 sm:p-4" style="--i:0">
+            <div class="table-scroll-box">
+              <table class="w-full text-left border-collapse min-w-[640px]">
+                <thead>
+                  <tr class="border-b border-indigo-500/20 text-xs uppercase tracking-wider text-indigo-700 dark:text-cyan-300">
+                    <th class="py-2.5 px-3 font-bold">Domain / Information</th>
+                    <th class="py-2.5 px-3 font-bold">Authoritative System (SSOT)</th>
+                    <th class="py-2.5 px-3 font-bold">Sync / Integration Mechanism</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-indigo-500/10 text-xs sm:text-sm">
+                  <tr class="anim-stagger hover:bg-indigo-500/5" style="--i:1">
+                    <td class="py-2 px-3 font-semibold">Student Identity &amp; LMS Enrollment</td>
+                    <td class="py-2 px-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-cyan-500/15 text-cyan-700 dark:text-cyan-300">Calibo / Edmingle</span></td>
+                    <td class="py-2 px-3 text-slate-600 dark:text-slate-300">LTI 1.3 User Claims &amp; Roster</td>
+                  </tr>
+                  <tr class="anim-stagger hover:bg-indigo-500/5" style="--i:2">
+                    <td class="py-2 px-3 font-semibold">LMS Launch &amp; Course Context</td>
+                    <td class="py-2 px-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-cyan-500/15 text-cyan-700 dark:text-cyan-300">LTI 1.3 Launch</span></td>
+                    <td class="py-2 px-3 text-slate-600 dark:text-slate-300">OIDC / JWT Signed Launch Token</td>
+                  </tr>
+                  <tr class="anim-stagger hover:bg-indigo-500/5" style="--i:3">
+                    <td class="py-2 px-3 font-semibold">Instructor &amp; Admin Authentication</td>
+                    <td class="py-2 px-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">Firebase Authentication</span></td>
+                    <td class="py-2 px-3 text-slate-600 dark:text-slate-300">Google, GitHub &amp; Email SSO</td>
+                  </tr>
+                  <tr class="anim-stagger hover:bg-indigo-500/5" style="--i:4">
+                    <td class="py-2 px-3 font-semibold">Application Roles &amp; Permissions</td>
+                    <td class="py-2 px-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">PostgreSQL</span></td>
+                    <td class="py-2 px-3 text-slate-600 dark:text-slate-300">RBAC Middleware in FastAPI</td>
+                  </tr>
+                  <tr class="anim-stagger hover:bg-indigo-500/5" style="--i:5">
+                    <td class="py-2 px-3 font-semibold">Questions, Test Cases &amp; Source Code</td>
+                    <td class="py-2 px-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">CodeLab Database</span></td>
+                    <td class="py-2 px-3 text-slate-600 dark:text-slate-300">Versioned Submission Records</td>
+                  </tr>
+                  <tr class="anim-stagger hover:bg-indigo-500/5" style="--i:6">
+                    <td class="py-2 px-3 font-semibold">Execution Results</td>
+                    <td class="py-2 px-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">Judge0 / SQLite Service</span></td>
+                    <td class="py-2 px-3 text-slate-600 dark:text-slate-300">Async Celery Worker Callbacks</td>
+                  </tr>
+                  <tr class="anim-stagger hover:bg-indigo-500/5" style="--i:7">
+                    <td class="py-2 px-3 font-semibold">Final Assessment Marks</td>
+                    <td class="py-2 px-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">CodeLab Grading Service</span></td>
+                    <td class="py-2 px-3 text-slate-600 dark:text-slate-300">Synchronized via <strong>LTI AGS</strong></td>
+                  </tr>
+                  <tr class="anim-stagger hover:bg-indigo-500/5" style="--i:8">
+                    <td class="py-2 px-3 font-semibold">Proctoring Events &amp; Evidence</td>
+                    <td class="py-2 px-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300">Proctoring &amp; Object Storage</span></td>
+                    <td class="py-2 px-3 text-slate-600 dark:text-slate-300">WebSocket Stream + Signed URLs</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           SLIDE 4: CBIM FRAMEWORK (PART 3) – SUCCESS DEFINITION, KPIs & STAKEHOLDERS
+           ====================================================================== -->
+      <section class="slide" data-section="CBIM Framework (3/3)" data-title="CBIM: Success KPIs & Stakeholders">
+        <div class="min-h-full max-w-7xl mx-auto px-4 sm:px-8 py-4 sm:py-6 flex flex-col justify-center">
+          <div class="anim-title mb-4">
+            <span class="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">CBIM Outcomes &amp; Alignment</span>
+            <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold mt-0.5">Success Definition, KPIs &amp; Stakeholders</h2>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Left 7 Cols: Measurable KPIs & Acceptance Targets -->
+            <div class="lg:col-span-7 space-y-3.5">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="anim-stagger ll-card p-3.5 text-center border-b-4 border-b-cyan-400" style="--i:0">
+                  <div class="font-display text-2xl sm:text-3xl font-extrabold text-indigo-600 dark:text-cyan-400">≥95%</div>
+                  <div class="text-[11px] font-semibold mt-1 text-slate-600 dark:text-slate-300">Valid Run Reliability</div>
+                </div>
+                <div class="anim-stagger ll-card p-3.5 text-center border-b-4 border-b-indigo-500" style="--i:1">
+                  <div class="font-display text-2xl sm:text-3xl font-extrabold text-indigo-600 dark:text-cyan-400">100%</div>
+                  <div class="text-[11px] font-semibold mt-1 text-slate-600 dark:text-slate-300">LTI AGS Grade Sync</div>
+                </div>
+                <div class="anim-stagger ll-card p-3.5 text-center border-b-4 border-b-emerald-400" style="--i:2">
+                  <div class="font-display text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">0%</div>
+                  <div class="text-[11px] font-semibold mt-1 text-slate-600 dark:text-slate-300">Host Process Leaks</div>
+                </div>
+                <div class="anim-stagger ll-card p-3.5 text-center border-b-4 border-b-amber-400" style="--i:3">
+                  <div class="font-display text-2xl sm:text-3xl font-extrabold text-amber-600 dark:text-amber-300">100%</div>
+                  <div class="text-[11px] font-semibold mt-1 text-slate-600 dark:text-slate-300">Audited Attempt Logs</div>
+                </div>
+              </div>
+
+              <div class="anim-stagger ll-card p-4" style="--i:4">
+                <h3 class="font-display text-sm font-bold uppercase tracking-wider text-indigo-600 dark:text-cyan-400 mb-2.5">
+                  Core Acceptance Criteria
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
+                  <div class="flex items-center gap-2 p-2 rounded-lg bg-white/60 dark:bg-slate-900/50">
+                    <span class="text-emerald-500 font-bold">✓</span>
+                    <span>Python, JavaScript &amp; SQL execution</span>
+                  </div>
+                  <div class="flex items-center gap-2 p-2 rounded-lg bg-white/60 dark:bg-slate-900/50">
+                    <span class="text-emerald-500 font-bold">✓</span>
+                    <span>Sample &amp; hidden test-case grading</span>
+                  </div>
+                  <div class="flex items-center gap-2 p-2 rounded-lg bg-white/60 dark:bg-slate-900/50">
+                    <span class="text-emerald-500 font-bold">✓</span>
+                    <span>Camera, face, tab &amp; screen proctoring</span>
+                  </div>
+                  <div class="flex items-center gap-2 p-2 rounded-lg bg-white/60 dark:bg-slate-900/50">
+                    <span class="text-emerald-500 font-bold">✓</span>
+                    <span>Retry-resilient LTI grade passback</span>
+                  </div>
+                  <div class="flex items-center gap-2 p-2 rounded-lg bg-white/60 dark:bg-slate-900/50">
+                    <span class="text-emerald-500 font-bold">✓</span>
+                    <span>Strict CPU, memory &amp; network caps</span>
+                  </div>
+                  <div class="flex items-center gap-2 p-2 rounded-lg bg-white/60 dark:bg-slate-900/50">
+                    <span class="text-emerald-500 font-bold">✓</span>
+                    <span>Full proctoring flags for review</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right 5 Cols: Stakeholder Matrix -->
+            <div class="lg:col-span-5 anim-stagger ll-card p-4 flex flex-col justify-between" style="--i:5">
+              <div>
+                <div class="p-3 rounded-xl gradient-banner text-white mb-3">
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-cyan-200">Primary Decision-Maker</div>
+                  <div class="font-display text-base font-bold">Calibo Academic / LMS Team</div>
+                  <div class="text-xs text-indigo-100 mt-0.5">Approves workflows, LTI integration &amp; proctoring policies.</div>
+                </div>
+
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Ecosystem Stakeholders</h4>
+                <div class="space-y-2 text-xs sm:text-sm">
+                  <div class="flex justify-between items-center p-2 rounded-lg bg-white/60 dark:bg-slate-900/50">
+                    <span class="font-bold">Students</span>
+                    <span class="text-slate-600 dark:text-slate-300">Smooth IDE &amp; fair exams</span>
+                  </div>
+                  <div class="flex justify-between items-center p-2 rounded-lg bg-white/60 dark:bg-slate-900/50">
+                    <span class="font-bold">Instructors</span>
+                    <span class="text-slate-600 dark:text-slate-300">Question bank &amp; auto-grading</span>
+                  </div>
+                  <div class="flex justify-between items-center p-2 rounded-lg bg-white/60 dark:bg-slate-900/50">
+                    <span class="font-bold">Academic Admins</span>
+                    <span class="text-slate-600 dark:text-slate-300">Cohort analytics &amp; reports</span>
+                  </div>
+                  <div class="flex justify-between items-center p-2 rounded-lg bg-white/60 dark:bg-slate-900/50">
+                    <span class="font-bold">IT / LMS Admins</span>
+                    <span class="text-slate-600 dark:text-slate-300">LTI 1.3 &amp; cloud infra</span>
+                  </div>
+                  <div class="flex justify-between items-center p-2 rounded-lg bg-white/60 dark:bg-slate-900/50">
+                    <span class="font-bold">Platform Dev Team</span>
+                    <span class="text-slate-600 dark:text-slate-300">Security, scale &amp; maintenance</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           SLIDE 5: CBIM BUSINESS & OPERATIONAL CANVAS
+           ====================================================================== -->
+      <section class="slide" data-section="CBIM Canvas" data-title="CBIM Business & Operational Canvas">
+        <div class="min-h-full max-w-7xl mx-auto px-4 sm:px-8 py-4 sm:py-6 flex flex-col justify-center">
+          <div class="anim-title mb-3 sm:mb-4">
+            <span class="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">Strategic Overview</span>
+            <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold mt-0.5">CBIM Business &amp; Value Canvas</h2>
+          </div>
+
+          <div class="anim-stagger ll-card p-3 sm:p-4" style="--i:0">
+            <div class="table-scroll-box">
+              <table class="w-full text-left border-collapse min-w-[650px]">
+                <thead>
+                  <tr class="border-b border-indigo-500/20 text-xs uppercase tracking-wider text-indigo-700 dark:text-cyan-300">
+                    <th class="py-2.5 px-3.5 w-1/4 font-bold">Canvas Block</th>
+                    <th class="py-2.5 px-3.5 font-bold">LOGIC LAB Key Strategy</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-indigo-500/10 text-xs sm:text-sm">
+                  <tr class="anim-stagger hover:bg-indigo-500/5" style="--i:1">
+                    <td class="py-2.5 px-3.5 font-bold text-indigo-600 dark:text-cyan-400">👥 Customers</td>
+                    <td class="py-2.5 px-3.5">Students, colleges, instructors, and Calibo LMS programming cohorts.</td>
+                  </tr>
+                  <tr class="anim-stagger hover:bg-indigo-500/5" style="--i:2">
+                    <td class="py-2.5 px-3.5 font-bold text-indigo-600 dark:text-cyan-400">⚠️ Problem</td>
+                    <td class="py-2.5 px-3.5">No single platform combining daily coding practice + AI-proctored auto-graded tests.</td>
+                  </tr>
+                  <tr class="anim-stagger hover:bg-indigo-500/5" style="--i:3">
+                    <td class="py-2.5 px-3.5 font-bold text-indigo-600 dark:text-cyan-400">💎 Value Proposition</td>
+                    <td class="py-2.5 px-3.5">Practice Lab (with quality feedback) + AI-proctored Assessment Lab with test-case grading.</td>
+                  </tr>
+                  <tr class="anim-stagger hover:bg-indigo-500/5" style="--i:4">
+                    <td class="py-2.5 px-3.5 font-bold text-indigo-600 dark:text-cyan-400">🚀 Channels</td>
+                    <td class="py-2.5 px-3.5">College tie-ups, Calibo Edmingle LTI 1.3 launch, web app, Google &amp; GitHub login.</td>
+                  </tr>
+                  <tr class="anim-stagger hover:bg-indigo-500/5" style="--i:5">
+                    <td class="py-2.5 px-3.5 font-bold text-indigo-600 dark:text-cyan-400">⚙️ Key Activities</td>
+                    <td class="py-2.5 px-3.5">Secure sandboxed code execution, test-case evaluation, live webcam/tab proctoring.</td>
+                  </tr>
+                  <tr class="anim-stagger hover:bg-indigo-500/5" style="--i:6">
+                    <td class="py-2.5 px-3.5 font-bold text-indigo-600 dark:text-cyan-400">🧱 Key Resources</td>
+                    <td class="py-2.5 px-3.5">Judge0 CE, FastAPI, MediaPipe, Firebase Auth, isolated Docker workers, PostgreSQL.</td>
+                  </tr>
+                  <tr class="anim-stagger hover:bg-indigo-500/5" style="--i:7">
+                    <td class="py-2.5 px-3.5 font-bold text-indigo-600 dark:text-cyan-400">💰 Revenue Streams</td>
+                    <td class="py-2.5 px-3.5">Per-institution annual subscription, per-exam pricing, freemium student tier.</td>
+                  </tr>
+                  <tr class="anim-stagger hover:bg-indigo-500/5" style="--i:8">
+                    <td class="py-2.5 px-3.5 font-bold text-indigo-600 dark:text-cyan-400">📊 Cost Structure</td>
+                    <td class="py-2.5 px-3.5">Cloud compute servers, isolated sandbox workers, object storage, maintenance.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           SLIDE 6: TRADITIONAL TYPES OF COMPILERS
+           ====================================================================== -->
+      <section class="slide" data-section="Compiler Foundations" data-title="Traditional Types of Compilers">
+        <div class="min-h-full max-w-7xl mx-auto px-4 sm:px-8 py-4 sm:py-6 flex flex-col justify-center">
+          <div class="anim-title mb-3 sm:mb-4">
+            <span class="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">Theoretical Foundations</span>
+            <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold mt-0.5">Traditional Types of Compilers (By Functionality)</h2>
+          </div>
+
+          <div class="anim-stagger ll-card p-3 sm:p-4" style="--i:0">
+            <div class="table-scroll-box">
+              <table class="w-full text-left border-collapse min-w-[600px]">
+                <thead>
+                  <tr class="border-b border-indigo-500/20 text-xs uppercase tracking-wider text-indigo-700 dark:text-cyan-300">
+                    <th class="py-2.5 px-3.5 font-bold w-1/3">Compiler Type</th>
+                    <th class="py-2.5 px-3.5 font-bold">Core Functionality</th>
+                    <th class="py-2.5 px-3.5 font-bold w-1/4">Example / Context</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-indigo-500/10 text-xs sm:text-sm">
+                  <tr class="anim-stagger hover:bg-indigo-500/5" style="--i:1">
+                    <td class="py-2.5 px-3.5 font-bold">Single-pass compiler</td>
+                    <td class="py-2.5 px-3.5">Compiles source code in one pass.</td>
+                    <td class="py-2.5 px-3.5 font-mono text-xs text-indigo-600 dark:text-cyan-300">Early Pascal / C</td>
+                  </tr>
+                  <tr class="anim-stagger hover:bg-indigo-500/5" style="--i:2">
+                    <td class="py-2.5 px-3.5 font-bold">Multi-pass compiler</td>
+                    <td class="py-2.5 px-3.5">Processes source code through multiple passes.</td>
+                    <td class="py-2.5 px-3.5 font-mono text-xs text-indigo-600 dark:text-cyan-300">GCC, LLVM / Clang</td>
+                  </tr>
+                  <tr class="anim-stagger hover:bg-indigo-500/5" style="--i:3">
+                    <td class="py-2.5 px-3.5 font-bold">Cross compiler</td>
+                    <td class="py-2.5 px-3.5">Generates executable code for a different platform or processor.</td>
+                    <td class="py-2.5 px-3.5 font-mono text-xs text-indigo-600 dark:text-cyan-300">ARM Embedded Toolchains</td>
+                  </tr>
+                  <tr class="anim-stagger hover:bg-indigo-500/5" style="--i:4">
+                    <td class="py-2.5 px-3.5 font-bold">Just-in-Time (JIT) compiler</td>
+                    <td class="py-2.5 px-3.5">Compiles code during program execution.</td>
+                    <td class="py-2.5 px-3.5 font-mono text-xs text-indigo-600 dark:text-cyan-300">V8 (Node.js), JVM, PyPy</td>
+                  </tr>
+                  <tr class="anim-stagger hover:bg-indigo-500/5" style="--i:5">
+                    <td class="py-2.5 px-3.5 font-bold">Ahead-of-Time (AOT) compiler</td>
+                    <td class="py-2.5 px-3.5">Compiles code before execution.</td>
+                    <td class="py-2.5 px-3.5 font-mono text-xs text-indigo-600 dark:text-cyan-300">Rust, Go, C++</td>
+                  </tr>
+                  <tr class="anim-stagger hover:bg-indigo-500/5" style="--i:6">
+                    <td class="py-2.5 px-3.5 font-bold">Incremental compiler</td>
+                    <td class="py-2.5 px-3.5">Recompiles only the changed portions of code.</td>
+                    <td class="py-2.5 px-3.5 font-mono text-xs text-indigo-600 dark:text-cyan-300">TypeScript --watch, Rust</td>
+                  </tr>
+                  <tr class="anim-stagger hover:bg-indigo-500/5" style="--i:7">
+                    <td class="py-2.5 px-3.5 font-bold">Source-to-source compiler</td>
+                    <td class="py-2.5 px-3.5">Converts one programming language into another.</td>
+                    <td class="py-2.5 px-3.5 font-mono text-xs text-indigo-600 dark:text-cyan-300">Babel, TypeScript → JS</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="anim-stagger mt-3.5 p-3 rounded-xl ll-card-solid flex items-center justify-between text-xs sm:text-sm" style="--i:8">
+            <span><strong class="text-indigo-600 dark:text-cyan-400">How Logic Lab Uses This:</strong> Combines CPython bytecode VM, Node.js V8 JIT engine, and SQLite query planner inside isolated workers.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           SLIDE 7: CODE EXECUTION APPROACHES (DETAILED ARCHITECTURAL BREAKDOWN)
+           ====================================================================== -->
+      <section class="slide" data-section="Execution Paradigms" data-title="Code Execution Approaches (Detailed)">
+        <div class="min-h-full max-w-7xl mx-auto px-4 sm:px-8 py-3 sm:py-5 flex flex-col justify-center">
+          <div class="anim-title mb-3 sm:mb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">Runtime Isolation &amp; Evaluation Models</span>
+              <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold mt-0.5">Code Execution Approaches</h2>
+            </div>
+            <span class="text-xs font-semibold px-3 py-1 rounded-full ll-card text-indigo-700 dark:text-cyan-300">
+              5 Industry Paradigms Compared
+            </span>
+          </div>
+
+          <!-- Detailed 5-Card Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-3.5">
+            <!-- 1. Container-based -->
+            <div class="anim-stagger ll-card hover-lift p-3.5 sm:p-4 flex flex-col justify-between" style="--i:0">
+              <div>
+                <div class="flex items-center justify-between mb-2.5">
+                  <div class="w-9 h-9 rounded-xl gradient-banner text-cyan-300 flex items-center justify-center">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                    </svg>
+                  </div>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-semibold">OS-LEVEL</span>
+                </div>
+                <h3 class="font-display font-bold text-base mb-2">1. Container-Based</h3>
+                <div class="space-y-1.5 text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 leading-snug">
+                  <p><strong class="text-slate-900 dark:text-white">How it works:</strong> Runs code in ephemeral OCI containers using Linux namespaces &amp; cgroups.</p>
+                  <p><strong class="text-emerald-600 dark:text-emerald-400">Pros:</strong> Reproducible Python/Node environments &amp; fast warm-pool spin-up (~100ms).</p>
+                  <p><strong class="text-amber-600 dark:text-amber-300">Trade-off:</strong> Shares host kernel; needs rootless mode &amp; read-only filesystems.</p>
+                </div>
+              </div>
+              <div class="mt-3 pt-2 border-t border-indigo-500/15 text-[11px] font-mono text-indigo-600 dark:text-cyan-300">
+                Docker • Podman • K8s
+              </div>
+            </div>
+
+            <!-- 2. Sandbox-based -->
+            <div class="anim-stagger ll-card hover-lift p-3.5 sm:p-4 flex flex-col justify-between border-2 border-indigo-500/60 dark:border-cyan-400/60" style="--i:1">
+              <div>
+                <div class="flex items-center justify-between mb-2.5">
+                  <div class="w-9 h-9 rounded-xl gradient-banner text-cyan-300 flex items-center justify-center">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    </svg>
+                  </div>
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full gradient-banner text-white">USED IN LAB</span>
+                </div>
+                <h3 class="font-display font-bold text-base mb-2">2. Sandbox-Based</h3>
+                <div class="space-y-1.5 text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 leading-snug">
+                  <p><strong class="text-slate-900 dark:text-white">How it works:</strong> Filters kernel syscalls via <code class="font-mono">seccomp-bpf</code>, <code class="font-mono">ptrace</code> &amp; strict PID/RAM caps.</p>
+                  <p><strong class="text-emerald-600 dark:text-emerald-400">Pros:</strong> Blocks network sockets, disk writes &amp; fork bombs with near-zero overhead.</p>
+                  <p><strong class="text-amber-600 dark:text-amber-300">Trade-off:</strong> Requires per-language syscall policy tuning.</p>
+                </div>
+              </div>
+              <div class="mt-3 pt-2 border-t border-indigo-500/15 text-[11px] font-mono text-indigo-600 dark:text-cyan-300">
+                Isolate • nsjail • gVisor
+              </div>
+            </div>
+
+            <!-- 3. Cloud-based -->
+            <div class="anim-stagger ll-card hover-lift p-3.5 sm:p-4 flex flex-col justify-between" style="--i:2">
+              <div>
+                <div class="flex items-center justify-between mb-2.5">
+                  <div class="w-9 h-9 rounded-xl gradient-banner text-cyan-300 flex items-center justify-center">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
+                    </svg>
+                  </div>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-semibold">MICRO-VM</span>
+                </div>
+                <h3 class="font-display font-bold text-base mb-2">3. Cloud-Based</h3>
+                <div class="space-y-1.5 text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 leading-snug">
+                  <p><strong class="text-slate-900 dark:text-white">How it works:</strong> Executes jobs inside serverless workers or hardware-isolated Firecracker microVMs.</p>
+                  <p><strong class="text-emerald-600 dark:text-emerald-400">Pros:</strong> Dedicated guest kernel &amp; elastic auto-scaling for thousands of concurrent students.</p>
+                  <p><strong class="text-amber-600 dark:text-amber-300">Trade-off:</strong> Cold-start latency (300ms–1.5s) &amp; higher cloud runtime cost.</p>
+                </div>
+              </div>
+              <div class="mt-3 pt-2 border-t border-indigo-500/15 text-[11px] font-mono text-indigo-600 dark:text-cyan-300">
+                Firecracker • AWS Lambda
+              </div>
+            </div>
+
+            <!-- 4. WebAssembly-based -->
+            <div class="anim-stagger ll-card hover-lift p-3.5 sm:p-4 flex flex-col justify-between" style="--i:3">
+              <div>
+                <div class="flex items-center justify-between mb-2.5">
+                  <div class="w-9 h-9 rounded-xl gradient-banner text-cyan-300 flex items-center justify-center">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                      <path d="M9 9h6v6H9z"></path>
+                    </svg>
+                  </div>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-semibold">CLIENT-SIDE</span>
+                </div>
+                <h3 class="font-display font-bold text-base mb-2">4. WebAssembly</h3>
+                <div class="space-y-1.5 text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 leading-snug">
+                  <p><strong class="text-slate-900 dark:text-white">How it works:</strong> Runs compiled interpreters (CPython, SQLite) inside the browser's linear-memory Wasm VM.</p>
+                  <p><strong class="text-emerald-600 dark:text-emerald-400">Pros:</strong> Zero server compute cost &amp; instant offline execution.</p>
+                  <p><strong class="text-amber-600 dark:text-amber-300">Trade-off:</strong> Heavy initial bundle download &amp; vulnerable to client tampering in exams.</p>
+                </div>
+              </div>
+              <div class="mt-3 pt-2 border-t border-indigo-500/15 text-[11px] font-mono text-indigo-600 dark:text-cyan-300">
+                Pyodide • sql.js • Wasmtime
+              </div>
+            </div>
+
+            <!-- 5. Online Judge Systems -->
+            <div class="anim-stagger ll-card hover-lift p-3.5 sm:p-4 flex flex-col justify-between border-2 border-indigo-500/60 dark:border-cyan-400/60" style="--i:4">
+              <div>
+                <div class="flex items-center justify-between mb-2.5">
+                  <div class="w-9 h-9 rounded-xl gradient-banner text-cyan-300 flex items-center justify-center">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="9 11 12 14 22 4"></polyline>
+                      <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                    </svg>
+                  </div>
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full gradient-banner text-white">USED IN LAB</span>
+                </div>
+                <h3 class="font-display font-bold text-base mb-2">5. Online Judge</h3>
+                <div class="space-y-1.5 text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 leading-snug">
+                  <p><strong class="text-slate-900 dark:text-white">How it works:</strong> Queue-driven worker compiles code, feeds stdin test suites, and diffs stdout under strict time/RAM limits.</p>
+                  <p><strong class="text-emerald-600 dark:text-emerald-400">Pros:</strong> Automated verdicts (<code class="font-mono">AC, WA, TLE, MLE</code>) &amp; deterministic scoring.</p>
+                  <p><strong class="text-amber-600 dark:text-amber-300">Trade-off:</strong> Needs Redis/Celery worker pool for exam bursts.</p>
+                </div>
+              </div>
+              <div class="mt-3 pt-2 border-t border-indigo-500/15 text-[11px] font-mono text-indigo-600 dark:text-cyan-300">
+                Judge0 CE • DOMjudge • CMS
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Hybrid Takeaway Banner -->
+          <div class="anim-stagger mt-3.5 p-3 rounded-xl ll-card-solid border-l-4 border-l-cyan-400 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs" style="--i:5">
+            <span>
+              <strong class="text-indigo-600 dark:text-cyan-400">LOGIC LAB Hybrid Defense-in-Depth:</strong>
+              Combines <strong>Online Judge (Judge0 CE)</strong> + <strong>Kernel Sandboxing (<code class="font-mono">isolate</code>)</strong> + <strong>Container Isolation (Docker Workers)</strong> for 0% host exposure and deterministic grading.
+            </span>
+            <span class="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold shrink-0">
+              5s CPU Cap • No Network
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           SLIDE 8: EXECUTION FRAMEWORKS COMPARISON
+           ====================================================================== -->
+      <section class="slide" data-section="Frameworks" data-title="Code Execution Frameworks">
+        <div class="min-h-full max-w-7xl mx-auto px-4 sm:px-8 py-4 sm:py-6 flex flex-col justify-center">
+          <div class="anim-title mb-3 sm:mb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">Engine Evaluation</span>
+              <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold mt-0.5">Code Execution Frameworks</h2>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-bold gradient-banner text-white">
+              Selected: Judge0 CE + Docker Workers
+            </span>
+          </div>
+
+          <div class="anim-stagger ll-card p-3 sm:p-4" style="--i:0">
+            <div class="table-scroll-box">
+              <table class="w-full text-left border-collapse min-w-[620px]">
+                <thead>
+                  <tr class="border-b border-indigo-500/20 text-xs uppercase tracking-wider text-indigo-700 dark:text-cyan-300">
+                    <th class="py-2.5 px-3.5 font-bold w-1/3">Framework</th>
+                    <th class="py-2.5 px-3.5 font-bold">Primary Use Case</th>
+                    <th class="py-2.5 px-3.5 font-bold w-32">Hosting</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-indigo-500/10 text-xs sm:text-sm">
+                  <tr class="anim-stagger bg-indigo-500/10 dark:bg-cyan-400/10 font-semibold" style="--i:1">
+                    <td class="py-2.5 px-3.5 flex items-center gap-2">
+                      <span class="font-bold text-indigo-700 dark:text-cyan-300">Judge0 CE</span>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold gradient-banner text-white">OUR CHOICE</span>
+                    </td>
+                    <td class="py-2.5 px-3.5">Open-source REST API for isolated multi-language code execution &amp; test-case judging.</td>
+                    <td class="py-2.5 px-3.5 font-mono text-xs text-emerald-600 dark:text-emerald-400">Self-Hosted</td>
+                  </tr>
+                  <tr class="anim-stagger hover:bg-indigo-500/5" style="--i:2">
+                    <td class="py-2.5 px-3.5 font-bold">Piston</td>
+                    <td class="py-2.5 px-3.5">High-speed general-purpose code execution engine with built-in runtime package manager.</td>
+                    <td class="py-2.5 px-3.5 font-mono text-xs">Self-Hosted</td>
+                  </tr>
+                  <tr class="anim-stagger hover:bg-indigo-500/5" style="--i:3">
+                    <td class="py-2.5 px-3.5 font-bold">DOMjudge</td>
+                    <td class="py-2.5 px-3.5">Automated judging system built for competitive programming contests (ICPC style).</td>
+                    <td class="py-2.5 px-3.5 font-mono text-xs">Self-Hosted</td>
+                  </tr>
+                  <tr class="anim-stagger hover:bg-indigo-500/5" style="--i:4">
+                    <td class="py-2.5 px-3.5 font-bold">CMS</td>
+                    <td class="py-2.5 px-3.5">Contest Management System tailored for Olympiad-style algorithmic grading.</td>
+                    <td class="py-2.5 px-3.5 font-mono text-xs">Self-Hosted</td>
+                  </tr>
+                  <tr class="anim-stagger hover:bg-indigo-500/5" style="--i:5">
+                    <td class="py-2.5 px-3.5 font-bold">Sphere Engine</td>
+                    <td class="py-2.5 px-3.5">Commercial cloud compiler and online coding assessment API for enterprises.</td>
+                    <td class="py-2.5 px-3.5 font-mono text-xs text-amber-600 dark:text-amber-300">Commercial SaaS</td>
+                  </tr>
+                  <tr class="anim-stagger hover:bg-indigo-500/5" style="--i:6">
+                    <td class="py-2.5 px-3.5 font-bold">E2B</td>
+                    <td class="py-2.5 px-3.5">Cloud microVM sandboxes optimized for AI agent code interpretation.</td>
+                    <td class="py-2.5 px-3.5 font-mono text-xs text-amber-600 dark:text-amber-300">Managed Cloud</td>
+                  </tr>
+                  <tr class="anim-stagger hover:bg-indigo-500/5" style="--i:7">
+                    <td class="py-2.5 px-3.5 font-bold">JDoodle API</td>
+                    <td class="py-2.5 px-3.5">Hosted compiler REST API for quick multi-language code snippets.</td>
+                    <td class="py-2.5 px-3.5 font-mono text-xs text-amber-600 dark:text-amber-300">Managed Cloud</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           SLIDE 9: TWO PARTS OF LOGIC LAB (PRACTICE LAB VS ASSESSMENT LAB)
+           ====================================================================== -->
+      <section class="slide" data-section="Platform Architecture" data-title="Two Core Parts of Logic Lab">
+        <div class="min-h-full max-w-7xl mx-auto px-4 sm:px-8 py-4 sm:py-6 flex flex-col justify-center">
+          <div class="anim-title mb-4 sm:mb-5">
+            <span class="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">Dual-Mode Platform</span>
+            <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold mt-0.5">Two Core Parts of LOGIC LAB</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+            <!-- PART 1: PRACTICE LAB -->
+            <div class="anim-stagger ll-card hover-lift p-5 sm:p-6 border-t-4 border-t-cyan-400 flex flex-col justify-between" style="--i:0">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-cyan-500/15 text-cyan-700 dark:text-cyan-300">PART 01 • SELF-PACED</span>
+                  <div class="w-10 h-10 rounded-xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 flex items-center justify-center">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="16 18 22 12 16 6"></polyline>
+                      <polyline points="8 6 2 12 8 18"></polyline>
+                    </svg>
+                  </div>
+                </div>
+
+                <h3 class="font-display text-xl sm:text-2xl font-bold mb-2">Practice Lab</h3>
+                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-4">
+                  Interactive coding playground for daily skill building and instant code quality coaching.
+                </p>
+
+                <ul class="space-y-3 text-xs sm:text-sm">
+                  <li class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-md bg-cyan-500/20 text-cyan-600 dark:text-cyan-300 flex items-center justify-center shrink-0 font-bold">1</span>
+                    <span><strong>Multi-Language Compiler:</strong> Seamless execution for <strong>Python, JavaScript, and SQL</strong>.</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-md bg-cyan-500/20 text-cyan-600 dark:text-cyan-300 flex items-center justify-center shrink-0 font-bold">2</span>
+                    <span><strong>Monaco Editor:</strong> VS Code-powered IDE with syntax highlighting, autocomplete &amp; custom stdin.</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-md bg-cyan-500/20 text-cyan-600 dark:text-cyan-300 flex items-center justify-center shrink-0 font-bold">3</span>
+                    <span><strong>SQLite Query Sandbox:</strong> Pre-seeded schemas for instant relational SQL testing.</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-md bg-cyan-500/20 text-cyan-600 dark:text-cyan-300 flex items-center justify-center shrink-0 font-bold">4</span>
+                    <span><strong>Quality Feedback After Every Run:</strong> Automated lint score, complexity metrics &amp; AI hints.</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="mt-5 pt-3 border-t border-indigo-500/15 flex flex-wrap gap-1.5">
+                <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-white/70 dark:bg-slate-900/70">Python 3</span>
+                <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-white/70 dark:bg-slate-900/70">Node.js</span>
+                <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-white/70 dark:bg-slate-900/70">SQLite</span>
+                <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-white/70 dark:bg-slate-900/70">Ruff + ESLint</span>
+              </div>
+            </div>
+
+            <!-- PART 2: ASSESSMENT LAB -->
+            <div class="anim-stagger ll-card hover-lift p-5 sm:p-6 border-t-4 border-t-indigo-600 flex flex-col justify-between" style="--i:1">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">PART 02 • HIGH-INTEGRITY EXAMS</span>
+                  <div class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 flex items-center justify-center">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                      <polyline points="9 12 11 14 15 10"></polyline>
+                    </svg>
+                  </div>
+                </div>
+
+                <h3 class="font-display text-xl sm:text-2xl font-bold mb-2">Assessment Lab</h3>
+                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-4">
+                  Proctored exam environment integrated with Calibo LMS for automated, tamper-proof grading.
+                </p>
+
+                <ul class="space-y-3 text-xs sm:text-sm">
+                  <li class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-md bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 flex items-center justify-center shrink-0 font-bold">1</span>
+                    <span><strong>Visible &amp; Hidden Test Cases:</strong> Sample cases for validation + hidden edge cases for scoring.</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-md bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 flex items-center justify-center shrink-0 font-bold">2</span>
+                    <span><strong>Auto-Grading &amp; AI Evaluation:</strong> Weighted score calculation + LTI 1.3 grade sync to Edmingle.</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-md bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 flex items-center justify-center shrink-0 font-bold">3</span>
+                    <span><strong>AI Proctoring Suite:</strong> Webcam stream, MediaPipe face detection, tab-switch &amp; event log.</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-md bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 flex items-center justify-center shrink-0 font-bold">4</span>
+                    <span><strong>Instructor Dashboard:</strong> Live exam monitoring, proctoring timeline &amp; violation snapshots.</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="mt-5 pt-3 border-t border-indigo-500/15 flex flex-wrap gap-1.5">
+                <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-white/70 dark:bg-slate-900/70">Judge0 CE</span>
+                <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-white/70 dark:bg-slate-900/70">MediaPipe</span>
+                <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-white/70 dark:bg-slate-900/70">WebSockets</span>
+                <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-white/70 dark:bg-slate-900/70">LTI 1.3 AGS</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           SLIDE 10: PRACTICE LAB DEEP DIVE – ADVANCED DEVELOPER FEATURES
+           ====================================================================== -->
+      <section class="slide" data-section="Practice Lab Deep Dive" data-title="Practice Lab: Advanced Features">
+        <div class="min-h-full max-w-7xl mx-auto px-4 sm:px-8 py-4 sm:py-6 flex flex-col justify-center">
+          <div class="anim-title mb-4">
+            <span class="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">Practice Lab • Deep Dive</span>
+            <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold mt-0.5">Advanced Coding Studio &amp; SQL Sandbox</h2>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+            <!-- Left 6 Cols: 4 Advanced Practice Features -->
+            <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div class="anim-stagger ll-card hover-lift p-4" style="--i:0">
+                <div class="text-cyan-600 dark:text-cyan-400 font-bold text-sm mb-1.5">01. Monaco IDE Experience</div>
+                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Full VS Code keybindings, bracket matching, syntax diagnostics, dark/light themes &amp; boilerplate templates.
+                </p>
+              </div>
+              <div class="anim-stagger ll-card hover-lift p-4" style="--i:1">
+                <div class="text-cyan-600 dark:text-cyan-400 font-bold text-sm mb-1.5">02. Interactive SQLite Lab</div>
+                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Pre-loaded relational tables, ER schema viewer, and formatted tabular query output with row counts.
+                </p>
+              </div>
+              <div class="anim-stagger ll-card hover-lift p-4" style="--i:2">
+                <div class="text-cyan-600 dark:text-cyan-400 font-bold text-sm mb-1.5">03. Custom Stdin &amp; Telemetry</div>
+                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Test edge cases with custom input streams while inspecting CPU runtime (ms) and peak RAM usage (KB).
+                </p>
+              </div>
+              <div class="anim-stagger ll-card hover-lift p-4" style="--i:3">
+                <div class="text-cyan-600 dark:text-cyan-400 font-bold text-sm mb-1.5">04. Guided AI Coaching</div>
+                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Explains tracebacks and suggests algorithmic improvements without revealing full copy-paste solutions.
+                </p>
+              </div>
+            </div>
+
+            <!-- Right 6 Cols: Interactive SQL + Python Studio Mockup -->
+            <div class="lg:col-span-6 anim-stagger ll-card p-4 sm:p-5" style="--i:4">
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-indigo-600 text-white">SQLite 3.45</span>
+                  <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">Schema: students, submissions</span>
+                </div>
+                <span class="text-xs font-mono text-emerald-600 dark:text-emerald-400">Executed in 4.2 ms</span>
+              </div>
+
+              <pre class="text-xs font-mono bg-white/85 dark:bg-slate-950/85 p-3 rounded-xl border border-indigo-500/20 text-slate-800 dark:text-cyan-200 mb-3 overflow-x-auto"><code><span class="text-indigo-600 dark:text-indigo-400">SELECT</span> s.name, <span class="text-cyan-600 dark:text-cyan-300">ROUND</span>(<span class="text-cyan-600 dark:text-cyan-300">AVG</span>(sub.score), 1) <span class="text-indigo-600 dark:text-indigo-400">AS</span> avg_score
+<span class="text-indigo-600 dark:text-indigo-400">FROM</span> students s <span class="text-indigo-600 dark:text-indigo-400">JOIN</span> submissions sub <span class="text-indigo-600 dark:text-indigo-400">ON</span> s.id = sub.student_id
+<span class="text-indigo-600 dark:text-indigo-400">GROUP BY</span> s.id <span class="text-indigo-600 dark:text-indigo-400">HAVING</span> avg_score >= 85;</code></pre>
+
+              <!-- Simulated Query Output Table -->
+              <div class="rounded-xl overflow-hidden border border-indigo-500/20 bg-white/75 dark:bg-slate-900/75">
+                <div class="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider bg-indigo-500/10 text-indigo-700 dark:text-cyan-300">
+                  Query Result (3 rows returned)
+                </div>
+                <table class="w-full text-left text-xs font-mono">
+                  <thead class="border-b border-indigo-500/15 text-slate-500 dark:text-slate-400">
+                    <tr>
+                      <th class="py-1.5 px-3">name</th>
+                      <th class="py-1.5 px-3">avg_score</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-indigo-500/10">
+                    <tr><td class="py-1.5 px-3">G. Vignesh</td><td class="py-1.5 px-3 text-emerald-600 dark:text-emerald-400">94.5</td></tr>
+                    <tr><td class="py-1.5 px-3">I. Vandhana</td><td class="py-1.5 px-3 text-emerald-600 dark:text-emerald-400">92.0</td></tr>
+                    <tr><td class="py-1.5 px-3">K. Trivikram</td><td class="py-1.5 px-3 text-emerald-600 dark:text-emerald-400">89.5</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           SLIDE 11: PRACTICE LAB WORKFLOW & QUALITY FEEDBACK PANEL
+           ====================================================================== -->
+      <section class="slide" data-section="Practice Workflow & Quality" data-title="Practice Lab Workflow & Quality Feedback">
+        <div class="min-h-full max-w-7xl mx-auto px-4 sm:px-8 py-4 sm:py-6 flex flex-col justify-center">
+          <div class="anim-title mb-3">
+            <span class="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">Execution Pipeline &amp; Static Analysis</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold mt-0.5">Practice Lab Workflow &amp; Quality Feedback</h2>
+          </div>
+
+          <!-- Top Animated Workflow Diagram -->
+          <div class="anim-stagger ll-card p-3 sm:p-4 mb-4" style="--i:0">
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 items-center text-center">
+              <div class="p-2 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-indigo-500/20">
+                <div class="text-[10px] font-bold text-indigo-600 dark:text-cyan-400">1. AUTH</div>
+                <div class="text-xs font-semibold">Firebase Login</div>
+              </div>
+              <div class="p-2 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-indigo-500/20">
+                <div class="text-[10px] font-bold text-indigo-600 dark:text-cyan-400">2. IDE</div>
+                <div class="text-xs font-semibold">Monaco Editor</div>
+              </div>
+              <div class="p-2 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-indigo-500/20">
+                <div class="text-[10px] font-bold text-indigo-600 dark:text-cyan-400">3. API</div>
+                <div class="text-xs font-semibold">FastAPI</div>
+              </div>
+              <div class="p-2 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-indigo-500/20">
+                <div class="text-[10px] font-bold text-indigo-600 dark:text-cyan-400">4. BROKER</div>
+                <div class="text-xs font-semibold">Redis Queue</div>
+              </div>
+              <div class="p-2 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-indigo-500/20">
+                <div class="text-[10px] font-bold text-indigo-600 dark:text-cyan-400">5. WORKER</div>
+                <div class="text-xs font-semibold">Celery Worker</div>
+              </div>
+              <div class="p-2 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-indigo-500/20">
+                <div class="text-[10px] font-bold text-indigo-600 dark:text-cyan-400">6. SANDBOX</div>
+                <div class="text-xs font-semibold">Judge0 / SQLite</div>
+              </div>
+              <div class="p-2 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-indigo-500/20">
+                <div class="text-[10px] font-bold text-indigo-600 dark:text-cyan-400">7. RESULT</div>
+                <div class="text-xs font-semibold">Stdout &amp; Stats</div>
+              </div>
+              <div class="p-2 rounded-xl gradient-banner text-white shadow">
+                <div class="text-[10px] font-bold text-cyan-200">8. COACHING</div>
+                <div class="text-xs font-bold">Quality Feedback</div>
+              </div>
+            </div>
+            <!-- Animated Progress Connector Line -->
+            <div class="mt-2.5 h-1.5 w-full rounded-full bg-indigo-500/15 overflow-hidden">
+              <div class="h-full w-full gradient-banner animate-pulse"></div>
+            </div>
+          </div>
+
+          <!-- Bottom Split: Analyzers & Limits vs Sample Quality Feedback Panel -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- Left 5 Cols: Linters, Stats & Guardrails -->
+            <div class="lg:col-span-5 anim-stagger ll-card p-4 flex flex-col justify-between" style="--i:1">
+              <div>
+                <h3 class="font-display text-sm font-bold uppercase tracking-wider text-indigo-600 dark:text-cyan-400 mb-2.5">
+                  Multi-Language Quality Stack
+                </h3>
+                <ul class="space-y-2 text-xs sm:text-sm">
+                  <li class="flex justify-between p-2 rounded-lg bg-white/65 dark:bg-slate-900/60">
+                    <span class="font-bold">Python</span>
+                    <span class="font-mono text-xs text-indigo-600 dark:text-cyan-300">Ruff / Pylint + Radon</span>
+                  </li>
+                  <li class="flex justify-between p-2 rounded-lg bg-white/65 dark:bg-slate-900/60">
+                    <span class="font-bold">JavaScript</span>
+                    <span class="font-mono text-xs text-indigo-600 dark:text-cyan-300">ESLint</span>
+                  </li>
+                  <li class="flex justify-between p-2 rounded-lg bg-white/65 dark:bg-slate-900/60">
+                    <span class="font-bold">SQL</span>
+                    <span class="font-mono text-xs text-indigo-600 dark:text-cyan-300">SQLFluff</span>
+                  </li>
+                  <li class="flex justify-between p-2 rounded-lg bg-white/65 dark:bg-slate-900/60">
+                    <span class="font-bold">Telemetry &amp; Hints</span>
+                    <span class="font-mono text-xs text-indigo-600 dark:text-cyan-300">Judge0 Stats + Optional AI</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="mt-3 pt-2.5 border-t border-indigo-500/15 flex items-center justify-between text-xs">
+                <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 font-semibold">
+                  Rate Limit: 10 req / hr
+                </span>
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold">
+                  Cached by Code Hash
+                </span>
+              </div>
+            </div>
+
+            <!-- Right 7 Cols: Sample Quality Feedback UI Panel -->
+            <div class="lg:col-span-7 anim-stagger ll-card p-4 border-l-4 border-l-cyan-400" style="--i:2">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-indigo-500/15">
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Sample Quality Report</span>
+                  <h4 class="font-display font-bold text-base">fibonacci_dp.py • Runtime: 24ms • 9.1 MB</h4>
+                </div>
+                <div class="flex items-center gap-2 px-3 py-1 rounded-xl gradient-banner text-white">
+                  <span class="text-xs font-medium">Quality Score</span>
+                  <span class="font-display text-lg font-extrabold text-cyan-300">82/100</span>
+                </div>
+              </div>
+
+              <div class="space-y-2 text-xs">
+                <div class="p-2.5 rounded-xl bg-white/75 dark:bg-slate-900/75 border border-amber-500/30 flex items-start justify-between gap-2">
+                  <div>
+                    <span class="font-mono font-bold text-amber-600 dark:text-amber-400">Line 4 • W0612 (Ruff)</span>
+                    <p class="text-slate-700 dark:text-slate-200 mt-0.5">Unused variable <code class="font-mono">temp_cache</code> increases memory footprint.</p>
+                  </div>
+                  <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 font-semibold shrink-0">-6 pts</span>
+                </div>
+
+                <div class="p-2.5 rounded-xl bg-white/75 dark:bg-slate-900/75 border border-indigo-500/30 flex items-start justify-between gap-2">
+                  <div>
+                    <span class="font-mono font-bold text-indigo-600 dark:text-cyan-400">Line 11 • CC-B (Radon)</span>
+                    <p class="text-slate-700 dark:text-slate-200 mt-0.5">Cyclomatic complexity is 7; consider early return for base cases <code class="font-mono">n &lt;= 1</code>.</p>
+                  </div>
+                  <span class="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-semibold shrink-0">-12 pts</span>
+                </div>
+
+                <div class="p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30">
+                  <span class="font-bold text-cyan-700 dark:text-cyan-300">💡 Guided Hint (No Spoilers):</span>
+                  <span class="text-slate-700 dark:text-slate-200"> You only need the previous two states to compute <code class="font-mono">F(n)</code>—try reducing <code class="font-mono">O(n)</code> array space to <code class="font-mono">O(1)</code> variables.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           SLIDE 12: ASSESSMENT LAB DEEP DIVE – AI PROCTORING & FACE/EYE TRACKING
+           ====================================================================== -->
+      <section class="slide" data-section="AI Proctoring & Timeline" data-title="AI-Assisted Proctoring & Live Instructor Timeline">
+        <div class="min-h-full max-w-7xl mx-auto px-4 sm:px-8 py-3 sm:py-5 flex flex-col justify-center">
+          <div class="anim-title mb-3 sm:mb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">Assessment Lab • Computer Vision &amp; Integrity Shield</span>
+              <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold mt-0.5">AI-Assisted Proctoring &amp; Live Instructor Timeline</h2>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+              ● MediaPipe 468-Landmark &amp; Iris Gaze Engine
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+            <!-- Left 6 Cols: Live Face & Eye-Tracking Visual HUD + Feature Cards -->
+            <div class="lg:col-span-6 flex flex-col justify-between gap-3.5">
+              <!-- Custom Animated SVG Face & Eye Tracking Viewport -->
+              <div class="anim-stagger ll-card p-3.5 sm:p-4 relative overflow-hidden border border-cyan-400/40" style="--i:0">
+                <div class="flex items-center justify-between mb-2">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
+                    <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-cyan-300">
+                      LIVE WEBCAM STREAM • FACE &amp; IRIS GAZE TRACKING
+                    </span>
+                  </div>
+                  <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 font-bold">
+                    30 FPS • WebRTC
+                  </span>
+                </div>
+
+                <!-- High-Tech SVG Illustration: Face Landmarks + Iris Eye Tracking -->
+                <div class="relative rounded-xl overflow-hidden bg-slate-950 border border-indigo-500/30">
+                  <svg class="w-full h-48 sm:h-52 block" viewBox="0 0 640 250" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AI Face Mesh and Eye Gaze Tracking Illustration">
+                    <defs>
+                      <radialGradient id="camGlow" cx="50%" cy="45%" r="55%">
+                        <stop offset="0%" stop-color="#1E293B" />
+                        <stop offset="65%" stop-color="#0F172A" />
+                        <stop offset="100%" stop-color="#020617" />
+                      </radialGradient>
+                      <linearGradient id="scanBeam" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#22D3EE" stop-opacity="0" />
+                        <stop offset="50%" stop-color="#22D3EE" stop-opacity="0.35" />
+                        <stop offset="100%" stop-color="#22D3EE" stop-opacity="0" />
+                      </linearGradient>
+                    </defs>
+
+                    <!-- Camera Background & Subtle HUD Grid -->
+                    <rect width="640" height="250" fill="url(#camGlow)" />
+                    <g stroke="#22D3EE" stroke-opacity="0.08" stroke-width="1">
+                      <line x1="0" y1="50" x2="640" y2="50" />
+                      <line x1="0" y1="125" x2="640" y2="125" />
+                      <line x1="0" y1="200" x2="640" y2="200" />
+                      <line x1="160" y1="0" x2="160" y2="250" />
+                      <line x1="320" y1="0" x2="320" y2="250" />
+                      <line x1="480" y1="0" x2="480" y2="250" />
+                    </g>
+
+                    <!-- Candidate Shoulders & Head Silhouette -->
+                    <path d="M210 250 C215 205, 255 190, 320 190 C385 190, 425 205, 430 250 Z" fill="#1E293B" stroke="#4F46E5" stroke-width="1.5" />
+                    <path d="M262 112 C262 62, 378 62, 378 112 C378 158, 352 184, 320 184 C288 184, 262 158, 262 112 Z" fill="#172033" stroke="#6366F1" stroke-width="1.8" />
+
+                    <!-- MediaPipe 468-Point Triangulated Face Mesh Overlay -->
+                    <g stroke="#22D3EE" stroke-opacity="0.55" stroke-width="0.9">
+                      <!-- Outer Face Oval -->
+                      <polygon points="320,66 286,78 268,110 276,148 298,174 320,182 342,174 364,148 372,110 354,78" fill="#22D3EE" fill-opacity="0.05" />
+                      <!-- Forehead & Cheek Mesh Lines -->
+                      <line x1="320" y1="66" x2="320" y2="182" />
+                      <line x1="286" y1="78" x2="320" y2="95" />
+                      <line x1="354" y1="78" x2="320" y2="95" />
+                      <line x1="268" y1="110" x2="296" y2="112" />
+                      <line x1="372" y1="110" x2="344" y2="112" />
+                      <line x1="276" y1="148" x2="320" y2="136" />
+                      <line x1="364" y1="148" x2="320" y2="136" />
+                      <line x1="298" y1="174" x2="320" y2="156" />
+                      <line x1="342" y1="174" x2="320" y2="156" />
+                      <!-- Nose & Lip Contours -->
+                      <polyline points="320,95 312,132 320,136 328,132 320,95" />
+                      <polygon points="302,155 320,151 338,155 320,162" />
+                    </g>
+
+                    <!-- Landmark Nodes -->
+                    <g fill="#22D3EE">
+                      <circle cx="320" cy="66" r="2.2" />
+                      <circle cx="286" cy="78" r="2" />
+                      <circle cx="354" cy="78" r="2" />
+                      <circle cx="268" cy="110" r="2" />
+                      <circle cx="372" cy="110" r="2" />
+                      <circle cx="320" cy="136" r="2.5" />
+                      <circle cx="302" cy="155" r="2" />
+                      <circle cx="338" cy="155" r="2" />
+                      <circle cx="320" cy="182" r="2.2" />
+                    </g>
+
+                    <!-- LEFT & RIGHT EYE TRACKING RETICLES + GAZE VECTORS -->
+                    <!-- Left Eye -->
+                    <g>
+                      <ellipse cx="297" cy="111" rx="13" ry="6.5" stroke="#22D3EE" stroke-width="1.4" fill="#0F172A" />
+                      <circle cx="297" cy="111" r="4" fill="#22D3EE" />
+                      <circle cx="297" cy="111" r="9" stroke="#34D399" stroke-width="1" stroke-dasharray="3 2" />
+                      <!-- Gaze Vector Line -->
+                      <line x1="297" y1="111" x2="255" y2="96" stroke="#34D399" stroke-width="1.4" stroke-dasharray="3 2" />
+                      <circle cx="255" cy="96" r="2.5" fill="#34D399" />
+                    </g>
+
+                    <!-- Right Eye -->
+                    <g>
+                      <ellipse cx="343" cy="111" rx="13" ry="6.5" stroke="#22D3EE" stroke-width="1.4" fill="#0F172A" />
+                      <circle cx="343" cy="111" r="4" fill="#22D3EE" />
+                      <circle cx="343" cy="111" r="9" stroke="#34D399" stroke-width="1" stroke-dasharray="3 2" />
+                      <!-- Gaze Vector Line -->
+                      <line x1="343" y1="111" x2="385" y2="96" stroke="#34D399" stroke-width="1.4" stroke-dasharray="3 2" />
+                      <circle cx="385" cy="96" r="2.5" fill="#34D399" />
+                    </g>
+
+                    <!-- Face Bounding Box Corner Brackets -->
+                    <g stroke="#22D3EE" stroke-width="2.4" stroke-linecap="round">
+                      <path d="M246 72 V54 H266" />
+                      <path d="M394 72 V54 H374" />
+                      <path d="M246 176 V194 H266" />
+                      <path d="M394 176 V194 H374" />
+                    </g>
+
+                    <!-- Animated Vertical Scan Beam -->
+                    <rect x="246" y="54" width="148" height="24" fill="url(#scanBeam)">
+                      <animate attributeName="y" values="54;170;54" dur="3.4s" repeatCount="indefinite" />
+                    </rect>
+
+                    <!-- Left Telemetry Overlay Badges -->
+                    <g font-family="JetBrains Mono, monospace" font-size="10">
+                      <rect x="14" y="16" width="175" height="24" rx="6" fill="#0F172A" fill-opacity="0.88" stroke="#22D3EE" stroke-opacity="0.45" />
+                      <text x="24" y="31" fill="#22D3EE" font-weight="bold">FACE ID #01 • CONF 99.4%</text>
+
+                      <rect x="14" y="48" width="175" height="24" rx="6" fill="#0F172A" fill-opacity="0.88" stroke="#34D399" stroke-opacity="0.45" />
+                      <text x="24" y="63" fill="#34D399" font-weight="bold">EYE GAZE: ON-SCREEN ✓</text>
+
+                      <rect x="14" y="80" width="175" height="24" rx="6" fill="#0F172A" fill-opacity="0.88" stroke="#818CF8" stroke-opacity="0.45" />
+                      <text x="24" y="95" fill="#C7D2FE">POSE: YAW +1° PITCH -2°</text>
+                    </g>
+
+                    <!-- Right Telemetry Overlay Badges -->
+                    <g font-family="JetBrains Mono, monospace" font-size="10">
+                      <rect x="448" y="16" width="178" height="24" rx="6" fill="#0F172A" fill-opacity="0.88" stroke="#34D399" stroke-opacity="0.45" />
+                      <text x="458" y="31" fill="#34D399" font-weight="bold">IRIS TRACKING: LOCKED</text>
+
+                      <rect x="448" y="48" width="178" height="24" rx="6" fill="#0F172A" fill-opacity="0.88" stroke="#22D3EE" stroke-opacity="0.45" />
+                      <text x="458" y="63" fill="#E2E8F0">BLINK RATE: 14 / MIN</text>
+
+                      <rect x="448" y="80" width="178" height="24" rx="6" fill="#0F172A" fill-opacity="0.88" stroke="#818CF8" stroke-opacity="0.45" />
+                      <text x="458" y="95" fill="#C7D2FE">MULTI-FACE: 0 DETECTED</text>
+                    </g>
+
+                    <!-- Bottom Status Strip -->
+                    <rect x="14" y="214" width="612" height="24" rx="6" fill="#0F172A" fill-opacity="0.9" stroke="#4F46E5" stroke-opacity="0.5" />
+                    <text x="26" y="229" font-family="JetBrains Mono, monospace" font-size="10" fill="#A5B4FC">
+                      PIPELINE: MediaDevices API → MediaPipe Face Landmarker (468 pts) + Iris → OpenCV → FastAPI WebSocket
+                    </text>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Compact 2-Card Summary Below Webcam HUD -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="anim-stagger ll-card hover-lift p-3.5" style="--i:1">
+                  <div class="flex items-center gap-2 text-indigo-600 dark:text-cyan-400 font-bold text-xs sm:text-sm mb-1">
+                    <span>👁️</span> Face, Eye Gaze &amp; Pose AI
+                  </div>
+                  <p class="text-xs text-slate-600 dark:text-slate-300 leading-snug">
+                    Tracks pupil iris direction, prolonged off-screen gaze, missing face, and secondary persons via MediaPipe &amp; OpenCV.
+                  </p>
+                </div>
+                <div class="anim-stagger ll-card hover-lift p-3.5" style="--i:2">
+                  <div class="flex items-center gap-2 text-indigo-600 dark:text-cyan-400 font-bold text-xs sm:text-sm mb-1">
+                    <span>🔒</span> Browser Guard &amp; 30-Day Vault
+                  </div>
+                  <p class="text-xs text-slate-600 dark:text-slate-300 leading-snug">
+                    Logs tab switches &amp; fullscreen exits over WebSockets; stores flagged snapshots with consent &amp; 30-day auto-expiry.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right 6 Cols: Instructor Proctoring Timeline Dashboard -->
+            <div class="lg:col-span-6 anim-stagger ll-card p-4 sm:p-5 flex flex-col justify-between" style="--i:3">
+              <div>
+                <div class="flex items-center justify-between pb-3 mb-3 border-b border-indigo-500/15">
+                  <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-cyan-400">Instructor Proctoring Dashboard</span>
+                    <h3 class="font-display font-bold text-base sm:text-lg">Attempt #ATT-8942 • Live Integrity Timeline</h3>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                    2 Flags • Review
+                  </span>
+                </div>
+
+                <!-- Event Timeline Items with Mini Visual Evidence Thumbnails -->
+                <div class="space-y-2.5 text-xs">
+                  <div class="flex items-center justify-between p-2.5 rounded-xl bg-white/75 dark:bg-slate-900/75 border-l-4 border-l-emerald-400">
+                    <div class="flex items-center gap-2.5">
+                      <span class="font-mono text-slate-500 dark:text-slate-400">00:00</span>
+                      <div>
+                        <div class="font-bold">Consent, Face &amp; Iris Baseline Verified</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400">Single face centered • Gaze calibrated</div>
+                      </div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold">OK</span>
+                  </div>
+
+                  <div class="flex items-center justify-between p-2.5 rounded-xl bg-white/75 dark:bg-slate-900/75 border-l-4 border-l-amber-400">
+                    <div class="flex items-center gap-2.5">
+                      <span class="font-mono text-slate-500 dark:text-slate-400">14:22</span>
+                      <div>
+                        <div class="font-bold">Tab Switch + Off-Screen Eye Gaze (6.4s)</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400">Browser blur &amp; left gaze vector deviation</div>
+                      </div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 font-semibold">MEDIUM</span>
+                  </div>
+
+                  <div class="flex items-center justify-between p-2.5 rounded-xl bg-white/75 dark:bg-slate-900/75 border-l-4 border-l-rose-500">
+                    <div class="flex items-center gap-2.5">
+                      <span class="font-mono text-slate-500 dark:text-slate-400">27:09</span>
+                      <div>
+                        <div class="font-bold">Secondary Face Detected in Frame</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400">Encrypted snapshot saved to evidence vault</div>
+                      </div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 font-semibold">HIGH</span>
+                  </div>
+
+                  <div class="flex items-center justify-between p-2.5 rounded-xl bg-white/75 dark:bg-slate-900/75 border-l-4 border-l-cyan-400">
+                    <div class="flex items-center gap-2.5">
+                      <span class="font-mono text-slate-500 dark:text-slate-400">45:00</span>
+                      <div>
+                        <div class="font-bold">Exam Submitted • 10/10 Passed</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400">Final grade &amp; proctoring report synced to Calibo</div>
+                      </div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 font-semibold">DONE</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Integrity Score Summary Footer -->
+              <div class="mt-3 pt-3 border-t border-indigo-500/15 flex flex-wrap justify-between items-center gap-2 text-[11px]">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-700 dark:text-cyan-300 font-bold">
+                    Trust Index: 86 / 100
+                  </span>
+                  <span class="text-slate-500 dark:text-slate-400">Auto-purged in 30 days</span>
+                </div>
+                <span class="font-mono text-indigo-600 dark:text-cyan-400">WebSocket Latency: &lt;45ms</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           SLIDE 14: ASSESSMENT LAB WORKFLOW (ANIMATED FLOW DIAGRAM)
+           ====================================================================== -->
+      <section class="slide" data-section="Assessment Workflow" data-title="Assessment Lab End-to-End Workflow">
+        <div class="min-h-full max-w-7xl mx-auto px-4 sm:px-8 py-4 sm:py-6 flex flex-col justify-center">
+          <div class="anim-title mb-5">
+            <span class="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">End-to-End Exam Lifecycle</span>
+            <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold mt-0.5">Assessment Lab Workflow</h2>
+          </div>
+
+          <!-- Row 1: Steps 1 -> 4 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+            <div class="anim-stagger ll-card hover-lift p-4 relative border-t-4 border-t-indigo-500" style="--i:0">
+              <div class="flex items-center justify-between mb-2">
+                <span class="w-7 h-7 rounded-full gradient-banner text-white font-display font-bold text-xs flex items-center justify-center">1</span>
+                <span class="text-cyan-500 pulse-arrow font-bold hidden lg:inline">➔</span>
+              </div>
+              <h3 class="font-display font-bold text-base">Instructor Creates Test</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Configures problems, visible/hidden test cases, time caps &amp; LTI link.</p>
+            </div>
+
+            <div class="anim-stagger ll-card hover-lift p-4 relative border-t-4 border-t-indigo-500" style="--i:1">
+              <div class="flex items-center justify-between mb-2">
+                <span class="w-7 h-7 rounded-full gradient-banner text-white font-display font-bold text-xs flex items-center justify-center">2</span>
+                <span class="text-cyan-500 pulse-arrow font-bold hidden lg:inline">➔</span>
+              </div>
+              <h3 class="font-display font-bold text-base">Student Consent</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Launches via Calibo LTI 1.3 and accepts proctoring privacy notice.</p>
+            </div>
+
+            <div class="anim-stagger ll-card hover-lift p-4 relative border-t-4 border-t-indigo-500" style="--i:2">
+              <div class="flex items-center justify-between mb-2">
+                <span class="w-7 h-7 rounded-full gradient-banner text-white font-display font-bold text-xs flex items-center justify-center">3</span>
+                <span class="text-cyan-500 pulse-arrow font-bold hidden lg:inline">➔</span>
+              </div>
+              <h3 class="font-display font-bold text-base">Camera &amp; Face Check</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">MediaPipe verifies single face presence &amp; lighting before unlock.</p>
+            </div>
+
+            <div class="anim-stagger ll-card hover-lift p-4 relative border-t-4 border-t-cyan-400" style="--i:3">
+              <div class="flex items-center justify-between mb-2">
+                <span class="w-7 h-7 rounded-full gradient-banner text-white font-display font-bold text-xs flex items-center justify-center">4</span>
+                <span class="text-cyan-500 font-bold">↓</span>
+              </div>
+              <h3 class="font-display font-bold text-base">Test Starts</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Locked Monaco IDE opens with countdown timer &amp; sample test runner.</p>
+            </div>
+          </div>
+
+          <!-- Animated SVG Connector Bar -->
+          <div class="hidden lg:block my-1 px-12">
+            <svg class="w-full h-5" viewBox="0 0 1000 20" preserveAspectRatio="none">
+              <line x1="0" y1="10" x2="1000" y2="10" stroke="#22D3EE" stroke-width="2.5" class="flow-arrow-line" />
+            </svg>
+          </div>
+
+          <!-- Row 2: Steps 5 -> 8 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-2">
+            <div class="anim-stagger ll-card hover-lift p-4 border-t-4 border-t-cyan-400" style="--i:4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="w-7 h-7 rounded-full gradient-banner text-white font-display font-bold text-xs flex items-center justify-center">5</span>
+                <span class="text-cyan-500 pulse-arrow font-bold hidden lg:inline">➔</span>
+              </div>
+              <h3 class="font-display font-bold text-base">Live WebSocket Events</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Streams face alerts, tab switches &amp; focus events in real time.</p>
+            </div>
+
+            <div class="anim-stagger ll-card hover-lift p-4 border-t-4 border-t-cyan-400" style="--i:5">
+              <div class="flex items-center justify-between mb-2">
+                <span class="w-7 h-7 rounded-full gradient-banner text-white font-display font-bold text-xs flex items-center justify-center">6</span>
+                <span class="text-cyan-500 pulse-arrow font-bold hidden lg:inline">➔</span>
+              </div>
+              <h3 class="font-display font-bold text-base">Judge0 Test Execution</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Runs submission against visible &amp; hidden test suites in isolated workers.</p>
+            </div>
+
+            <div class="anim-stagger ll-card hover-lift p-4 border-t-4 border-t-emerald-400" style="--i:6">
+              <div class="flex items-center justify-between mb-2">
+                <span class="w-7 h-7 rounded-full gradient-banner text-white font-display font-bold text-xs flex items-center justify-center">7</span>
+                <span class="text-cyan-500 pulse-arrow font-bold hidden lg:inline">➔</span>
+              </div>
+              <h3 class="font-display font-bold text-base">Score &amp; LTI Grade Sync</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Computes final marks and returns grades to Calibo Edmingle via AGS.</p>
+            </div>
+
+            <div class="anim-stagger ll-card hover-lift p-4 gradient-banner text-white" style="--i:7">
+              <div class="flex items-center justify-between mb-2">
+                <span class="w-7 h-7 rounded-full bg-white/20 text-cyan-200 font-display font-bold text-xs flex items-center justify-center">8</span>
+                <span class="text-cyan-300 font-bold">✓</span>
+              </div>
+              <h3 class="font-display font-bold text-base">Instructor Dashboard</h3>
+              <p class="text-xs text-indigo-100 mt-1">Full code replay, score breakdown &amp; visual proctoring timeline.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           SLIDE 15: FULL-STACK TECHNOLOGY ARCHITECTURE (GROUPED ICON CHIPS)
+           ====================================================================== -->
+      <section class="slide" data-section="Tech Stack" data-title="LOGIC LAB Technology Stack">
+        <div class="min-h-full max-w-7xl mx-auto px-4 sm:px-8 py-4 sm:py-6 flex flex-col justify-center">
+          <div class="anim-title mb-4 sm:mb-5">
+            <span class="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">System Engineering</span>
+            <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold mt-0.5">Modern Full-Stack Architecture</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Group 1: Frontend -->
+            <div class="anim-stagger ll-card hover-lift p-4" style="--i:0">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="w-8 h-8 rounded-lg gradient-banner text-cyan-300 flex items-center justify-center text-sm font-bold">UI</span>
+                <h3 class="font-display font-bold text-base">Frontend</h3>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/80 dark:bg-slate-900/80 border border-indigo-500/20">⚛️ React 19 + TypeScript</span>
+                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/80 dark:bg-slate-900/80 border border-indigo-500/20">⚡ Vite</span>
+                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/80 dark:bg-slate-900/80 border border-indigo-500/20">🎨 Tailwind CSS</span>
+                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/80 dark:bg-slate-900/80 border border-indigo-500/20">🧩 shadcn/ui + Radix UI</span>
+                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/80 dark:bg-slate-900/80 border border-indigo-500/20">📝 Monaco Editor</span>
+              </div>
+            </div>
+
+            <!-- Group 2: Authentication -->
+            <div class="anim-stagger ll-card hover-lift p-4" style="--i:1">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="w-8 h-8 rounded-lg gradient-banner text-cyan-300 flex items-center justify-center text-sm font-bold">ID</span>
+                <h3 class="font-display font-bold text-base">Authentication &amp; LMS</h3>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/80 dark:bg-slate-900/80 border border-indigo-500/20">🔥 Firebase Auth</span>
+                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/80 dark:bg-slate-900/80 border border-indigo-500/20">🌐 Google OAuth</span>
+                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/80 dark:bg-slate-900/80 border border-indigo-500/20">🐙 GitHub OAuth</span>
+                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/80 dark:bg-slate-900/80 border border-indigo-500/20">✉️ Email / Password</span>
+                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/80 dark:bg-slate-900/80 border border-indigo-500/20">🎓 Calibo LTI 1.3 + AGS</span>
+              </div>
+            </div>
+
+            <!-- Group 3: Backend -->
+            <div class="anim-stagger ll-card hover-lift p-4" style="--i:2">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="w-8 h-8 rounded-lg gradient-banner text-cyan-300 flex items-center justify-center text-sm font-bold">API</span>
+                <h3 class="font-display font-bold text-base">Backend</h3>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/80 dark:bg-slate-900/80 border border-indigo-500/20">🚀 FastAPI (Python)</span>
+                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/80 dark:bg-slate-900/80 border border-indigo-500/20">🔌 Async WebSockets</span>
+                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/80 dark:bg-slate-900/80 border border-indigo-500/20">🛡️ Pydantic Validation</span>
+              </div>
+            </div>
+
+            <!-- Group 4: Execution & Data -->
+            <div class="anim-stagger ll-card hover-lift p-4" style="--i:3">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="w-8 h-8 rounded-lg gradient-banner text-cyan-300 flex items-center justify-center text-sm font-bold">RUN</span>
+                <h3 class="font-display font-bold text-base">Execution &amp; Data</h3>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/80 dark:bg-slate-900/80 border border-indigo-500/20">⚖️ Judge0 CE (Python, JS)</span>
+                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/80 dark:bg-slate-900/80 border border-indigo-500/20">🗄️ SQLite (SQL)</span>
+                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/80 dark:bg-slate-900/80 border border-indigo-500/20">🐘 PostgreSQL</span>
+                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/80 dark:bg-slate-900/80 border border-indigo-500/20">📮 Redis + Celery</span>
+                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/80 dark:bg-slate-900/80 border border-indigo-500/20">🐳 Isolated Docker Workers</span>
+              </div>
+            </div>
+
+            <!-- Group 5: Proctoring -->
+            <div class="anim-stagger ll-card hover-lift p-4" style="--i:4">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="w-8 h-8 rounded-lg gradient-banner text-cyan-300 flex items-center justify-center text-sm font-bold">AI</span>
+                <h3 class="font-display font-bold text-base">Proctoring</h3>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/80 dark:bg-slate-900/80 border border-indigo-500/20">📡 WebRTC</span>
+                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/80 dark:bg-slate-900/80 border border-indigo-500/20">📷 MediaDevices API</span>
+                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/80 dark:bg-slate-900/80 border border-indigo-500/20">🖥️ Screen Capture API</span>
+                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/80 dark:bg-slate-900/80 border border-indigo-500/20">🧠 MediaPipe Face Landmarker</span>
+                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/80 dark:bg-slate-900/80 border border-indigo-500/20">👁️ OpenCV + WebSockets</span>
+              </div>
+            </div>
+
+            <!-- Group 6: Deployment -->
+            <div class="anim-stagger ll-card hover-lift p-4" style="--i:5">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="w-8 h-8 rounded-lg gradient-banner text-cyan-300 flex items-center justify-center text-sm font-bold">OPS</span>
+                <h3 class="font-display font-bold text-base">Deployment</h3>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/80 dark:bg-slate-900/80 border border-indigo-500/20">🔄 GitHub Actions CI/CD</span>
+                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/80 dark:bg-slate-900/80 border border-indigo-500/20">🐳 Docker</span>
+                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/80 dark:bg-slate-900/80 border border-indigo-500/20">📦 Docker Compose</span>
+                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/80 dark:bg-slate-900/80 border border-indigo-500/20">☁️ Secure Object Storage</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           SLIDE 16: RISKS, CONTROLS & ROADMAP (MVP VS LATER)
+           ====================================================================== -->
+      <section class="slide" data-section="Governance & Roadmap" data-title="Risks, Controls & MVP vs Later">
+        <div class="min-h-full max-w-7xl mx-auto px-4 sm:px-8 py-4 sm:py-6 flex flex-col justify-center">
+          <div class="anim-title mb-3 sm:mb-4">
+            <span class="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">Security, Privacy &amp; Delivery Plan</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold mt-0.5">Risks &amp; Controls + MVP vs. Future Roadmap</h2>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            <!-- Left 6 Cols: Risks and Controls Table -->
+            <div class="lg:col-span-6 anim-stagger ll-card p-3.5 flex flex-col justify-between" style="--i:0">
+              <div>
+                <h3 class="font-display text-sm font-bold uppercase tracking-wider text-indigo-600 dark:text-cyan-400 mb-2">
+                  Risks &amp; Engineering Controls
+                </h3>
+                <div class="table-scroll-box">
+                  <table class="w-full text-left border-collapse min-w-[440px]">
+                    <thead>
+                      <tr class="border-b border-indigo-500/20 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        <th class="py-2 px-2.5 font-bold">Risk Area</th>
+                        <th class="py-2 px-2.5 font-bold">Mitigation &amp; Control</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-indigo-500/10 text-xs">
+                      <tr>
+                        <td class="py-2 px-2.5 font-bold text-rose-600 dark:text-rose-400">Sandbox Security</td>
+                        <td class="py-2 px-2.5">No network access, strict CPU/memory/time limits, isolated worker machine.</td>
+                      </tr>
+                      <tr>
+                        <td class="py-2 px-2.5 font-bold text-amber-600 dark:text-amber-300">Proctoring Scope</td>
+                        <td class="py-2 px-2.5">Focused MVP: camera, face check, tab-switch detection &amp; structured event log.</td>
+                      </tr>
+                      <tr>
+                        <td class="py-2 px-2.5 font-bold text-indigo-600 dark:text-cyan-300">Data Privacy</td>
+                        <td class="py-2 px-2.5">Explicit consent screen; store event logs &amp; flagged snapshots only; auto-delete in ~30 days.</td>
+                      </tr>
+                      <tr>
+                        <td class="py-2 px-2.5 font-bold text-emerald-600 dark:text-emerald-400">Compute Cost</td>
+                        <td class="py-2 px-2.5">5-second run cap, Redis job queues, rate limits, auto-scale workers during exams.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right 6 Cols: MVP vs Later Two Columns -->
+            <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <!-- MVP Column -->
+              <div class="anim-stagger ll-card p-4 border-t-4 border-t-cyan-400 flex flex-col justify-between" style="--i:1">
+                <div>
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-cyan-500/20 text-cyan-700 dark:text-cyan-300">PHASE 1 • MVP</span>
+                  <h3 class="font-display font-bold text-lg mt-1.5 mb-2.5">Core Launch</h3>
+                  <ul class="space-y-2 text-xs text-slate-700 dark:text-slate-200">
+                    <li class="flex items-start gap-1.5"><span class="text-cyan-500 font-bold">✓</span><span>Firebase login &amp; LTI 1.3 launch</span></li>
+                    <li class="flex items-start gap-1.5"><span class="text-cyan-500 font-bold">✓</span><span>Practice compiler (Python, JS, SQLite)</span></li>
+                    <li class="flex items-start gap-1.5"><span class="text-cyan-500 font-bold">✓</span><span>Judge0 + FastAPI + Redis/Celery queue</span></li>
+                    <li class="flex items-start gap-1.5"><span class="text-cyan-500 font-bold">✓</span><span>Basic lint-based quality score</span></li>
+                    <li class="flex items-start gap-1.5"><span class="text-cyan-500 font-bold">✓</span><span>Assignments with test cases &amp; auto-grading</span></li>
+                    <li class="flex items-start gap-1.5"><span class="text-cyan-500 font-bold">✓</span><span>Core camera, face &amp; tab proctoring</span></li>
+                  </ul>
+                </div>
+              </div>
+
+              <!-- Later Column -->
+              <div class="anim-stagger ll-card p-4 border-t-4 border-t-indigo-500 flex flex-col justify-between" style="--i:2">
+                <div>
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-500/20 text-indigo-700 dark:text-indigo-300">PHASE 2 • LATER</span>
+                  <h3 class="font-display font-bold text-lg mt-1.5 mb-2.5">Scale &amp; Intelligence</h3>
+                  <ul class="space-y-2 text-xs text-slate-700 dark:text-slate-200">
+                    <li class="flex items-start gap-1.5"><span class="text-indigo-500 font-bold">➔</span><span>PostgreSQL advanced SQL sandboxes</span></li>
+                    <li class="flex items-start gap-1.5"><span class="text-indigo-500 font-bold">➔</span><span>Deep AI code evaluation &amp; smart hints</span></li>
+                    <li class="flex items-start gap-1.5"><span class="text-indigo-500 font-bold">➔</span><span>Full screen &amp; microphone proctoring</span></li>
+                    <li class="flex items-start gap-1.5"><span class="text-indigo-500 font-bold">➔</span><span>Cohort &amp; skill-gap analytics dashboards</span></li>
+                    <li class="flex items-start gap-1.5"><span class="text-indigo-500 font-bold">➔</span><span>Multi-college multi-tenant scaling</span></li>
+                  </ul>
+                </div>
+                <div class="mt-3 pt-2 border-t border-indigo-500/15 text-[11px] font-semibold text-indigo-600 dark:text-cyan-400">
+                  Thank You • LOGIC LAB Team
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ========================================================================
+         BOTTOM NAVIGATION BAR & PROGRESS INDICATOR
+         ======================================================================== -->
+    <footer class="relative z-30 border-t border-indigo-500/15 bg-white/75 dark:bg-slate-900/80 backdrop-blur-md">
+      <!-- Continuous Animated Progress Bar -->
+      <div class="w-full h-1 bg-indigo-500/15">
+        <div id="progressBar" class="h-full gradient-banner transition-all duration-300 ease-out" style="width: 6.67%;"></div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-8 py-2.5 flex items-center justify-between gap-3">
+        <!-- Presenter / Hint Label -->
+        <div class="hidden md:flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <span class="font-semibold text-slate-700 dark:text-slate-200">LOGIC LAB</span>
+          <span>•</span>
+          <span>G. Vignesh, I. Vandhana, D. Koteswara Rao, K. Trivikram</span>
+        </div>
+
+        <!-- Dot Indicators (Desktop) -->
+        <div id="dotIndicators" class="hidden sm:flex items-center gap-1.5" aria-label="Slide pagination"></div>
+
+        <!-- Prev / Slide Counter / Next Controls -->
+        <div class="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-2">
+          <button id="prevBtn" onclick="prevSlide()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-50 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-white border border-indigo-500/20 disabled:opacity-40 disabled:pointer-events-none transition" aria-label="Previous Slide">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+            <span>Previous</span>
+          </button>
+
+          <span id="slideCounterBottom" class="font-mono text-xs sm:text-sm font-bold px-2.5 text-slate-700 dark:text-cyan-300">
+            01 / 15
+          </span>
+
+          <button id="nextBtn" onclick="nextSlide()" class="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold gradient-banner text-white shadow-md shadow-indigo-500/25 hover:opacity-95 disabled:opacity-40 disabled:pointer-events-none transition" aria-label="Next Slide">
+            <span>Next</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </footer>
+
+    <!-- ========================================================================
+         SLIDE OVERVIEW / QUICK-JUMP MODAL DRAWER
+         ======================================================================== -->
+    <div id="overviewModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-md p-4 sm:p-8 overflow-y-auto">
+      <div class="max-w-5xl mx-auto">
+        <div class="flex items-center justify-between mb-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-cyan-400">Navigation Index</span>
+            <h3 class="font-display text-xl sm:text-2xl font-bold text-white">LOGIC LAB – All Slides (15)</h3>
+          </div>
+          <button onclick="toggleOverview()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition">
+            Close (Esc)
+          </button>
+        </div>
+        <div id="overviewGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==========================================================================
+       PRESENTATION CONTROLLER SCRIPT (KEYBOARD, TOUCH SWIPE, THEME, OVERVIEW)
+       ========================================================================== -->
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const totalSlides = slides.length;
+      let currentIndex = 0;
+
+      // DOM References
+      const progressBar = document.getElementById('progressBar');
+      const slideCounterTop = document.getElementById('slideCounterTop');
+      const slideCounterBottom = document.getElementById('slideCounterBottom');
+      const headerSectionText = document.getElementById('headerSectionText');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const dotIndicators = document.getElementById('dotIndicators');
+      const overviewModal = document.getElementById('overviewModal');
+      const overviewGrid = document.getElementById('overviewGrid');
+
+      // Initialize Pagination Dots & Slide Overview Cards
+      function initNavigationUI() {
+        dotIndicators.innerHTML = '';
+        overviewGrid.innerHTML = '';
+
+        slides.forEach((slide, idx) => {
+          // Bottom dot button
+          const dot = document.createElement('button');
+          dot.className = 'h-2 rounded-full transition-all duration-300 ' +
+            (idx === 0 ? 'w-6 bg-indigo-600 dark:bg-cyan-400' : 'w-2 bg-slate-400/40 hover:bg-indigo-400');
+          dot.setAttribute('aria-label', `Go to slide ${idx + 1}`);
+          dot.onclick = () => goToSlide(idx);
+          dotIndicators.appendChild(dot);
+
+          // Overview modal card
+          const card = document.createElement('button');
+          card.className = 'text-left p-3.5 rounded-xl bg-slate-900/90 hover:bg-indigo-950/90 border border-white/15 hover:border-cyan-400/60 transition flex flex-col justify-between';
+          const section = slide.dataset.section || 'Slide';
+          const title = slide.dataset.title || `Slide ${idx + 1}`;
+          card.innerHTML = `
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="font-mono text-xs font-bold text-cyan-400">#${String(idx + 1).padStart(2, '0')}</span>
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-indigo-300">${section}</span>
+            </div>
+            <div class="font-display text-sm font-bold text-white leading-snug">${title}</div>
+          `;
+          card.onclick = () => {
+            goToSlide(idx);
+            toggleOverview(false);
+          };
+          overviewGrid.appendChild(card);
+        });
+      }
+
+      // Navigate to a specific slide index
+      window.goToSlide = function (index) {
+        if (index < 0 || index >= totalSlides) return;
+
+        const direction = index > currentIndex ? 1 : -1;
+
+        slides.forEach((slide, idx) => {
+          slide.classList.remove('active', 'prev-exit');
+          if (idx === currentIndex && idx !== index && direction === 1) {
+            slide.classList.add('prev-exit');
+          }
+        });
+
+        currentIndex = index;
+        const activeSlide = slides[currentIndex];
+        activeSlide.scrollTop = 0;
+        activeSlide.classList.add('active');
+
+        // Update Progress Bar & Counters
+        const progressPct = ((currentIndex + 1) / totalSlides) * 100;
+        progressBar.style.width = `${progressPct}%`;
+        slideCounterTop.textContent = `${currentIndex + 1}/${totalSlides}`;
+        slideCounterBottom.textContent = `${String(currentIndex + 1).padStart(2, '0')} / ${String(totalSlides).padStart(2, '0')}`;
+        headerSectionText.textContent = activeSlide.dataset.section || 'LOGIC LAB';
+
+        // Update Buttons
+        prevBtn.disabled = currentIndex === 0;
+        nextBtn.disabled = currentIndex === totalSlides - 1;
+
+        // Update Dots
+        Array.from(dotIndicators.children).forEach((dot, idx) => {
+          if (idx === currentIndex) {
+            dot.className = 'h-2 w-6 rounded-full transition-all duration-300 bg-indigo-600 dark:bg-cyan-400';
+          } else {
+            dot.className = 'h-2 w-2 rounded-full transition-all duration-300 bg-slate-400/40 hover:bg-indigo-400';
+          }
+        });
+      };
+
+      window.nextSlide = function () {
+        if (currentIndex < totalSlides - 1) goToSlide(currentIndex + 1);
+      };
+
+      window.prevSlide = function () {
+        if (currentIndex > 0) goToSlide(currentIndex - 1);
+      };
+
+      // Toggle Light / Dark Theme
+      window.toggleTheme = function () {
+        document.documentElement.classList.toggle('dark');
+      };
+
+      // Toggle Slide Overview Grid Modal
+      window.toggleOverview = function (forceState) {
+        const isHidden = overviewModal.classList.contains('hidden');
+        const show = typeof forceState === 'boolean' ? forceState : isHidden;
+        overviewModal.classList.toggle('hidden', !show);
+      };
+
+      // Keyboard Navigation (Arrow keys, Space, Home, End, Escape, G)
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !overviewModal.classList.contains('hidden')) {
+          toggleOverview(false);
+          return;
+        }
+        if (e.key === 'g' || e.key === 'G') {
+          toggleOverview();
+          return;
+        }
+        if (!overviewModal.classList.contains('hidden')) return;
+
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+          e.preventDefault();
+          nextSlide();
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          prevSlide();
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          goToSlide(0);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          goToSlide(totalSlides - 1);
+        }
+      });
+
+      // Touch Swipe Navigation (Respects horizontal table scrolling)
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let startedInsideTable = false;
+
+      const slidesContainer = document.getElementById('slidesContainer');
+
+      slidesContainer.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        startedInsideTable = Boolean(e.target.closest('.table-scroll-box'));
+      }, { passive: true });
+
+      slidesContainer.addEventListener('touchend', (e) => {
+        if (startedInsideTable || e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+
+        // Require clear horizontal swipe gesture
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.45) {
+          if (dx < 0) {
+            nextSlide();
+          } else {
+            prevSlide();
+          }
+        }
+      }, { passive: true });
+
+      // Boot deck
+      initNavigationUI();
+      goToSlide(0);
+    })();
+  </script>
+</body>
+</html>
